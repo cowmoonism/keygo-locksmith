@@ -2,6 +2,10 @@
   "name": "keygo-locksmith",
   "version": "2.0.0",
   "private": true,
+  "author": {
+    "name": "cowmoonism",
+    "email": "cowmoonism@gmail.com"
+  },
   "type": "module",
   "engines": {
     "node": ">=20.9.0"
