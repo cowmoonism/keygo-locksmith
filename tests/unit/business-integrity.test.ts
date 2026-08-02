@@ -66,8 +66,11 @@ describe("content inventory", () => {
   });
 
   it("contains every required service exactly once", () => {
-    expect(services).toHaveLength(13);
+    expect(services).toHaveLength(16);
     expect(new Set(services.map((service) => service.slug)).size).toBe(services.length);
+    expect(services.map((service) => service.slug)).toEqual(
+      expect.arrayContaining(["automotive-locksmith", "all-keys-lost", "residential-locksmith"]),
+    );
   });
 
   it("publishes only indexable cities in the sitemap", () => {

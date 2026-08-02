@@ -20,12 +20,12 @@ Measured on 2026-08-02 with Chromium against the OpenNext bundle running in loca
 
 | Viewport | Route                    |   LCP |     CLS | DOMContentLoaded | Transfer | JavaScript | Requests |
 | -------- | ------------------------ | ----: | ------: | ---------------: | -------: | ---------: | -------: |
-| 1440px   | `/`                      | 344ms |  0.0270 |            169ms | 239,665B |   162,571B |       27 |
-| 1440px   | `/services/car-lockout`  | 488ms | 0.00013 |            274ms | 258,113B |   162,571B |       36 |
-| 1440px   | `/service-areas/everett` | 312ms |       0 |            144ms | 233,705B |   158,562B |       27 |
-| 390px    | `/`                      | 512ms |       0 |            352ms | 241,740B |   162,571B |       27 |
-| 390px    | `/services/car-lockout`  | 492ms |       0 |            289ms | 243,350B |   158,562B |       27 |
-| 390px    | `/service-areas/everett` | 308ms |       0 |            124ms | 238,876B |   158,562B |       23 |
+| 1440px   | `/`                      | 404ms |  0.0270 |            234ms | 261,876B |   162,571B |       38 |
+| 1440px   | `/services/car-lockout`  | 476ms | 0.00013 |            272ms | 258,581B |   162,571B |       36 |
+| 1440px   | `/service-areas/everett` | 368ms | 0.00017 |            155ms | 231,860B |   158,562B |       25 |
+| 390px    | `/`                      | 336ms |       0 |            186ms | 246,710B |   162,571B |       31 |
+| 390px    | `/services/car-lockout`  | 364ms |       0 |            179ms | 247,822B |   162,571B |       28 |
+| 390px    | `/service-areas/everett` | 428ms |       0 |            233ms | 239,098B |   158,562B |       23 |
 
 The homepage loads the Cloudflare Turnstile origin because the lead form is present; the tested service and city detail pages made no third-party requests. These are unthrottled local lab observations, not Lighthouse scores or real-user Core Web Vitals, and they must not be used to promise field performance.
 

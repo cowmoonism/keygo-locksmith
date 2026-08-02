@@ -9,7 +9,7 @@ Validation date: 2026-08-02 (America/Los_Angeles). Platform: Windows PowerShell,
 | Formatting, ESLint, strict TypeScript          | Passed                                                                                                         |
 | Vitest unit/integration                        | 7 files passed; 35 tests passed                                                                                |
 | Dependency audit                               | 0 vulnerabilities reported by `npm audit --audit-level=high`                                                   |
-| Next/OpenNext production build                 | Passed; 34 routes generated/evaluated, Cloudflare worker bundle created                                        |
+| Next/OpenNext production build                 | Passed; 37 routes generated/evaluated, Cloudflare worker bundle created                                        |
 | Production-build Cloudflare runtime E2E        | 62 passed, 10 intentionally skipped by viewport, 0 failed                                                      |
 | Staging-build Cloudflare runtime E2E           | 62 passed, 10 intentionally skipped by viewport, 0 failed                                                      |
 | Accessibility automation                       | Zero axe-detected A/AA violations on the tested route/viewport matrix                                          |

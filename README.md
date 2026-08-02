@@ -7,7 +7,7 @@ The live domain is `https://keygolocksmith.com`, but this repository does not at
 ## Stack and runtime
 
 - Next.js 16 App Router with React Server Components by default.
-- Static generation for marketing, legal, 13 service, and 7 published city-detail pages.
+- Static generation for marketing, legal, 16 service, and 7 published city-detail pages.
 - One Node.js route handler for `POST /api/leads`.
 - OpenNext Cloudflare Workers bundle with Workers Static Assets SSG cache.
 - Vitest, Playwright, axe, visual regression, and lab performance budgets.
@@ -59,7 +59,7 @@ OpenNext warns that Windows is less predictable than Linux; the verified local W
 ## Content model
 
 - `content/business.ts`: legal/brand name, canonical origin, phone, WhatsApp, email, hours, license, storefront status, defaults.
-- `content/services.ts`: 13 complete service intents, related services, preparation, pricing qualifiers, and visible FAQ content.
+- `content/services.ts`: 16 complete service intents, related services, preparation, pricing qualifiers, and visible FAQ content.
 - `content/cities.ts`: all 19 confirmed cities with explicit `published` or `draft` state; only 7 strong pages are indexable.
 - `lib/seo.ts`: metadata helpers and JSON-LD derived from verified typed data.
 

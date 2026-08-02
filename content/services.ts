@@ -2,6 +2,39 @@ import type { ServicePageContent } from "./types";
 
 export const services = [
   {
+    slug: "automotive-locksmith",
+    title: "Automotive Locksmith Service",
+    shortTitle: "Automotive locksmith",
+    category: "automotive",
+    summary: "Mobile locksmith assessment for supported vehicle entry, key, programming, and ignition needs.",
+    intro:
+      "Automotive locksmith work varies by the vehicle platform and the problem at hand. KeyGo confirms the year, make, model, location, ownership details, and requested service before dispatch so coverage, equipment needs, and an estimate can be discussed clearly.",
+    features: [
+      "Vehicle lockout and key assessment",
+      "Supported key cutting and programming",
+      "Mobile diagnosis for supported ignition concerns",
+    ],
+    preparation: [
+      "Share the year, make, model, and exact vehicle location",
+      "Describe the key, lock, or ignition symptom",
+      "Have photo ID and proof of ownership or authorization ready",
+    ],
+    pricing: [{ label: "Automotive locksmith service", value: "Estimate confirmed before dispatch" }],
+    relatedSlugs: ["car-lockout", "car-key-replacement", "ignition-repair"],
+    faqs: [
+      {
+        question: "What vehicle details should I provide before automotive locksmith service?",
+        answer:
+          "Share the year, make, model, exact location, key type, and the symptoms you are seeing so KeyGo can check coverage and equipment needs.",
+      },
+      {
+        question: "Why is ownership verification required for vehicle locksmith work?",
+        answer:
+          "Photo ID and registration, title, or other authorization help confirm that the requester is permitted to access or create keys for the vehicle.",
+      },
+    ],
+  },
+  {
     slug: "car-lockout",
     title: "Car Lockout Service",
     shortTitle: "Car lockouts",
@@ -35,17 +68,21 @@ export const services = [
     title: "Car Key Replacement",
     shortTitle: "Car key replacement",
     category: "automotive",
-    summary: "On-site replacement options when all vehicle keys are lost.",
+    summary: "On-site replacement options for damaged, missing, or non-working vehicle keys on supported models.",
     intro:
-      "Key replacement depends on the vehicle year, make, model, key style, and immobilizer system. Share those details before dispatch so the technician can confirm coverage and bring the appropriate equipment.",
-    features: ["All-keys-lost service", "Mechanical key cutting when supported", "Programming coordinated on site"],
+      "A replacement may be needed when a vehicle key is damaged, missing, or no longer works. The process depends on the year, make, model, key style, and immobilizer system, so KeyGo checks those details before confirming coverage and equipment.",
+    features: [
+      "Replacement for supported key types",
+      "Mechanical key cutting when supported",
+      "Programming coordinated on site",
+    ],
     preparation: [
       "Provide the VIN when requested",
       "Have photo ID and ownership proof",
       "Describe whether the vehicle uses a blade, remote, or proximity key",
     ],
-    pricing: [{ label: "All car keys lost", value: "from $120" }],
-    relatedSlugs: ["car-key-duplication", "smart-key-programming", "immobilizer-programming"],
+    pricing: [{ label: "Replacement car key", value: "from $120" }],
+    relatedSlugs: ["all-keys-lost", "car-key-duplication", "smart-key-programming"],
     faqs: [
       {
         question: "What details are needed for a replacement car key?",
@@ -56,6 +93,39 @@ export const services = [
         question: "Can KeyGo confirm replacement-key support before dispatch?",
         answer:
           "KeyGo checks the supplied vehicle details and confirms coverage, required equipment, and an estimate before scheduling.",
+      },
+    ],
+  },
+  {
+    slug: "all-keys-lost",
+    title: "All Car Keys Lost Service",
+    shortTitle: "All keys lost",
+    category: "automotive",
+    summary: "A vehicle-specific recovery process when no working car key remains.",
+    intro:
+      "When every vehicle key is lost, the technician may need to originate a mechanical key and register a supported transponder, remote, or proximity key to the vehicle. KeyGo verifies ownership and checks the exact vehicle platform before dispatch because procedures and equipment vary.",
+    features: [
+      "No working key required when the vehicle is supported",
+      "Mechanical key origination where applicable",
+      "Supported immobilizer or smart-key registration",
+    ],
+    preparation: [
+      "Provide the VIN when requested",
+      "Have photo ID and registration, title, or other ownership proof",
+      "Keep the vehicle accessible and share its exact location",
+    ],
+    pricing: [{ label: "All car keys lost", value: "from $120" }],
+    relatedSlugs: ["car-key-replacement", "smart-key-programming", "immobilizer-programming"],
+    faqs: [
+      {
+        question: "Can a car key be made when no working key remains?",
+        answer:
+          "For supported vehicles, a technician can originate the required key and complete applicable programming. Coverage is checked from the exact vehicle details before dispatch.",
+      },
+      {
+        question: "What do I need when all car keys are lost?",
+        answer:
+          "Have photo ID and registration, title, or other ownership proof ready, and provide the year, make, model, VIN when requested, and exact vehicle location.",
       },
     ],
   },
@@ -186,6 +256,39 @@ export const services = [
     ],
   },
   {
+    slug: "residential-locksmith",
+    title: "Residential Locksmith Service",
+    shortTitle: "Residential locksmith",
+    category: "residential",
+    summary: "Mobile locksmith help for authorized home entry, rekeying, and supported lock installation needs.",
+    intro:
+      "Residential locksmith service starts by confirming the property, the person authorized to approve the work, and the affected doors or locks. KeyGo reviews the available entry, rekeying, repair, or installation options and confirms the scope before work begins.",
+    features: [
+      "Home entry assessment for authorized occupants",
+      "Rekeying and compatible lock service",
+      "Supported deadbolt and smart-lock installation",
+    ],
+    preparation: [
+      "Have photo ID and proof of occupancy, ownership, or authorization",
+      "Identify every affected door and lock",
+      "Share the hardware model if requesting an installation",
+    ],
+    pricing: [{ label: "Residential locksmith service", value: "Estimate confirmed before work" }],
+    relatedSlugs: ["home-lockout", "lock-rekeying", "smart-lock-installation"],
+    faqs: [
+      {
+        question: "What authorization is needed for residential locksmith service?",
+        answer:
+          "Be ready to show photo ID and proof that you own, occupy, manage, or are otherwise authorized to approve work at the property.",
+      },
+      {
+        question: "Can residential lock options be reviewed before work begins?",
+        answer:
+          "Yes. KeyGo reviews the affected doors and hardware, explains supported options, and confirms the scope and estimate before work starts.",
+      },
+    ],
+  },
+  {
     slug: "home-lockout",
     title: "Home Lockout Service",
     shortTitle: "Home lockouts",
@@ -200,7 +303,7 @@ export const services = [
       "Describe the door and lock type",
     ],
     pricing: [{ label: "House lockout", value: "from $79" }],
-    relatedSlugs: ["lock-rekeying", "deadbolt-installation", "smart-lock-installation"],
+    relatedSlugs: ["residential-locksmith", "lock-rekeying", "smart-lock-installation"],
     faqs: [
       {
         question: "What authorization is needed for a home lockout?",

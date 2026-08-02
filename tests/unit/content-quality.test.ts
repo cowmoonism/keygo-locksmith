@@ -33,7 +33,7 @@ describe("typed content quality gates", () => {
   });
 
   it("requires complete service relationships and visible FAQ content", () => {
-    expect(services).toHaveLength(13);
+    expect(services).toHaveLength(16);
     for (const service of services) {
       expect(service.intro.length).toBeGreaterThan(120);
       expect(service.features.length).toBeGreaterThanOrEqual(3);

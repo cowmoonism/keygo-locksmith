@@ -18,7 +18,7 @@ This keeps essential content independent of client JavaScript while preserving r
 
 - Static hubs: `/`, `/services`, `/service-areas`, `/how-it-works`, `/about`, `/contact`.
 - Legal: `/privacy-policy`, `/terms-of-use`; old `.html` URLs permanently redirect.
-- Service SSG: `/services/[slug]` for all 13 entries in `content/services.ts`.
+- Service SSG: `/services/[slug]` for all 16 entries in `content/services.ts`.
 - City SSG: `/service-areas/[city]` for the 7 `published` entries only.
 - Generated: `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, 404.
 - Dynamic: `POST /api/leads` only.

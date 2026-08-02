@@ -9,7 +9,7 @@
 - Permanent host redirects for `www`, the production workers.dev hostname, and pages.dev previews in Next redirect rules; Cloudflare Always Use HTTPS remains the edge-level HTTP redirect.
 - Build-time staging/preview `noindex, nofollow` in metadata, robots, and `X-Robots-Tag`.
 - Crawlable HTML links between hubs, service pages, published city guides, related services, nearby published cities, and breadcrumbs.
-- 13 differentiated service routes and only 7 publishable city routes; 12 confirmed cities remain draft and absent from route generation/sitemap.
+- 16 differentiated service routes and only 7 publishable city routes; 12 confirmed cities remain draft and absent from route generation/sitemap.
 - JSON-LD derived from centralized verified data; no ratings, reviews, coordinates, private address, or invented locations.
 
 ## Automated checks
