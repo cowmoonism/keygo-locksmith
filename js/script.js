@@ -62,6 +62,7 @@ if (contactForm) {
     const typeSelect = contactForm.querySelector('#type');
     
     if (nameInput) {
+        // Validation
         nameInput.addEventListener('invalid', function(e) {
             if (nameInput.validity.valueMissing) {
                 nameInput.setCustomValidity('Please enter your name');
@@ -72,19 +73,96 @@ if (contactForm) {
         nameInput.addEventListener('input', function() {
             nameInput.setCustomValidity('');
         });
+        
+        // Validate on blur (same logic as phone)
+        nameInput.addEventListener('blur', function() {
+            if (nameInput.value.trim().length === 0) {
+                nameInput.setCustomValidity('Please enter your name');
+            } else {
+                nameInput.setCustomValidity('');
+            }
+        });
     }
     
     if (phoneInput) {
+        // Phone number formatting function
+        function formatPhoneNumber(value) {
+            // Remove all non-digit characters
+            const phoneNumber = value.replace(/\D/g, '');
+            
+            // Limit to 10 digits (US phone number)
+            const phoneNumberDigits = phoneNumber.slice(0, 10);
+            
+            // Format as (XXX) XXX-XXXX
+            if (phoneNumberDigits.length === 0) {
+                return '';
+            } else if (phoneNumberDigits.length <= 3) {
+                return `(${phoneNumberDigits}`;
+            } else if (phoneNumberDigits.length <= 6) {
+                return `(${phoneNumberDigits.slice(0, 3)}) ${phoneNumberDigits.slice(3)}`;
+            } else {
+                return `(${phoneNumberDigits.slice(0, 3)}) ${phoneNumberDigits.slice(3, 6)}-${phoneNumberDigits.slice(6)}`;
+            }
+        }
+        
+        // Format phone number on input
+        phoneInput.addEventListener('input', function(e) {
+            const formatted = formatPhoneNumber(e.target.value);
+            e.target.value = formatted;
+            phoneInput.setCustomValidity('');
+        });
+        
+        // Format phone number on paste
+        phoneInput.addEventListener('paste', function(e) {
+            setTimeout(() => {
+                const formatted = formatPhoneNumber(phoneInput.value);
+                phoneInput.value = formatted;
+            }, 0);
+        });
+        
+        // Validation
         phoneInput.addEventListener('invalid', function(e) {
             if (phoneInput.validity.valueMissing) {
                 phoneInput.setCustomValidity('Please enter your phone number');
+            } else if (phoneInput.validity.patternMismatch) {
+                phoneInput.setCustomValidity('Please enter a valid phone number (e.g., (206) 746-8980)');
             } else {
                 phoneInput.setCustomValidity('');
             }
         });
-        phoneInput.addEventListener('input', function() {
-            phoneInput.setCustomValidity('');
+        
+        // Get error message element
+        const phoneError = document.getElementById('phone-error');
+        
+        // Validate on blur
+        phoneInput.addEventListener('blur', function() {
+            const phoneNumber = phoneInput.value.replace(/\D/g, '');
+            if (phoneNumber.length > 0 && phoneNumber.length !== 10) {
+                phoneInput.setCustomValidity('Phone number must be 10 digits');
+                if (phoneError) {
+                    phoneError.textContent = 'Please enter a complete phone number (10 digits)';
+                    phoneError.classList.add('show');
+                }
+            } else {
+                phoneInput.setCustomValidity('');
+                if (phoneError) {
+                    phoneError.textContent = '';
+                    phoneError.classList.remove('show');
+                }
+            }
         });
+        
+        // Clear error on input
+        phoneInput.addEventListener('input', function() {
+            const phoneNumber = phoneInput.value.replace(/\D/g, '');
+            if (phoneNumber.length === 10) {
+                if (phoneError) {
+                    phoneError.textContent = '';
+                    phoneError.classList.remove('show');
+                }
+            }
+        });
+        
     }
     
     if (typeSelect) {
@@ -103,12 +181,36 @@ if (contactForm) {
     contactForm.addEventListener('submit', function(e) {
         e.preventDefault();
         
+        // Validate phone number before submission
+        const phoneInput = contactForm.querySelector('#phone');
+        const phoneError = document.getElementById('phone-error');
+        if (phoneInput && phoneError) {
+            const phoneNumber = phoneInput.value.replace(/\D/g, '');
+            if (phoneNumber.length > 0 && phoneNumber.length !== 10) {
+                phoneInput.setCustomValidity('Phone number must be 10 digits');
+                phoneError.textContent = 'Please enter a complete phone number (10 digits)';
+                phoneError.classList.add('show');
+                // Scroll to error and focus
+                phoneInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                phoneInput.focus();
+                return; // Stop form submission
+            } else if (phoneNumber.length === 0) {
+                phoneError.textContent = 'Please enter your phone number';
+                phoneError.classList.add('show');
+                phoneInput.focus();
+                return; // Stop form submission
+            } else {
+                phoneError.textContent = '';
+                phoneError.classList.remove('show');
+            }
+        }
+        
         // Get form data
         const formData = new FormData(contactForm);
         const data = {
             type: formData.get('type'),
             name: formData.get('name'),
-            phone: formData.get('phone'),
+            phone: formData.get('phone') || '', // Send formatted phone number
             message: formData.get('message')
         };
 
