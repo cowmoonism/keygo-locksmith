@@ -1,4 +1,4 @@
-interface RateLimitStore {
+export interface RateLimitStore {
   get(key: string): Promise<string | null>;
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
 }
@@ -24,7 +24,34 @@ async function digest(value: string): Promise<string> {
   return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export async function consumeRateLimit({ store, identity, salt, now = Date.now(), limit = 5, windowSeconds = 15 * 60 }: RateLimitOptions): Promise<RateLimitResult> {
+function submissionKey(submissionId: string, salt: string): Promise<string> {
+  return digest(`${salt}:submission:${submissionId}`).then((hash) => `lead-submission:${hash}`);
+}
+
+export async function wasSubmissionDelivered(
+  store: RateLimitStore,
+  submissionId: string,
+  salt: string,
+): Promise<boolean> {
+  return (await store.get(await submissionKey(submissionId, salt))) === "delivered";
+}
+
+export async function rememberDeliveredSubmission(
+  store: RateLimitStore,
+  submissionId: string,
+  salt: string,
+): Promise<void> {
+  await store.put(await submissionKey(submissionId, salt), "delivered", { expirationTtl: 24 * 60 * 60 });
+}
+
+export async function consumeRateLimit({
+  store,
+  identity,
+  salt,
+  now = Date.now(),
+  limit = 5,
+  windowSeconds = 15 * 60,
+}: RateLimitOptions): Promise<RateLimitResult> {
   const epochSeconds = Math.floor(now / 1000);
   const bucket = Math.floor(epochSeconds / windowSeconds);
   const key = `lead:${await digest(`${salt}:${identity}:${bucket}`)}`;

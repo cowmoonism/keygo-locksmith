@@ -2,6 +2,7 @@
   "name": "keygo-locksmith",
   "version": "2.0.0",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=20.9.0"
   },
@@ -9,13 +10,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "preview": "npm run build:cloudflare && npm run preview:worker",
+    "preview:worker": "opennextjs-cloudflare preview --env staging",
     "build:cloudflare": "opennextjs-cloudflare build",
     "upload:staging": "opennextjs-cloudflare build && opennextjs-cloudflare upload --env staging",
     "deploy:staging": "opennextjs-cloudflare build && opennextjs-cloudflare deploy --env staging",
     "deploy:production": "opennextjs-cloudflare build && opennextjs-cloudflare deploy --env production",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "images:optimize": "node scripts/optimize-images.mjs",
+    "images:social": "node scripts/create-social-card.mjs",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
@@ -24,7 +27,9 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
-    "validate": "npm run format:check && npm run lint && npm run typecheck && npm run test"
+    "test:performance": "playwright test tests/e2e/performance.spec.ts",
+    "audit:deps": "npm audit --audit-level=high",
+    "validate": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run audit:deps"
   },
   "dependencies": {
     "next": "16.2.12",

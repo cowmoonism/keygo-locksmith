@@ -2,20 +2,24 @@ import { z } from "zod";
 
 export const leadServiceTypes = ["car", "home", "business", "other"] as const;
 
-export const leadPayloadSchema = z.object({
-  service: z.enum(leadServiceTypes),
-  name: z.string().trim().min(2).max(80),
-  phone: z
-    .string()
-    .trim()
-    .min(7)
-    .max(30)
-    .regex(/^[+()\-\.\s\d]+$/)
-    .refine((value) => value.replace(/\D/g, "").length >= 7, "Phone number is too short"),
-  message: z.string().trim().max(1000).default(""),
-  company: z.string().max(120).default(""),
-  submittedAt: z.number().int().positive(),
-});
+export const leadPayloadSchema = z
+  .object({
+    service: z.enum(leadServiceTypes),
+    name: z.string().trim().min(2).max(80),
+    phone: z
+      .string()
+      .trim()
+      .min(7)
+      .max(30)
+      .regex(/^[+()\-\.\s\d]+$/)
+      .refine((value) => value.replace(/\D/g, "").length >= 7, "Phone number is too short"),
+    message: z.string().trim().max(1000).default(""),
+    company: z.string().max(120).default(""),
+    submittedAt: z.number().int().positive(),
+    submissionId: z.string().uuid(),
+    turnstileToken: z.string().trim().min(1).max(2048),
+  })
+  .strict();
 
 export type LeadPayload = z.infer<typeof leadPayloadSchema>;
 

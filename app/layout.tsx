@@ -33,18 +33,37 @@ export const metadata: Metadata = {
     siteName: business.name,
     title: "KeyGo Locksmith Service | Mobile Locksmith",
     description: business.description,
-    images: [{ url: canonicalUrl(business.socialImage), width: 1200, height: 630, alt: `${business.name} mobile locksmith service` }],
+    images: [
+      {
+        url: canonicalUrl(business.socialImage),
+        width: 1200,
+        height: 630,
+        alt: `${business.name} mobile locksmith service`,
+      },
+    ],
   },
-  twitter: { card: "summary_large_image", title: "KeyGo Locksmith Service | Mobile Locksmith", description: business.description, images: [canonicalUrl(business.socialImage)] },
+  twitter: {
+    card: "summary_large_image",
+    title: "KeyGo Locksmith Service | Mobile Locksmith",
+    description: business.description,
+    images: [canonicalUrl(business.socialImage)],
+  },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#16a34a", colorScheme: "light" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#16a34a",
+  colorScheme: "light",
+};
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={inter.variable}>
       <body>
-        <a className="skip-link" href="#main-content">Skip to main content</a>
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
         <Header />
         <main id="main-content">{children}</main>
         <Footer />

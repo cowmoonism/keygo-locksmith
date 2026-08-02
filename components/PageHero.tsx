@@ -17,8 +17,14 @@ export function PageHero({ eyebrow, title, description, children }: PageHeroProp
         <h1>{title}</h1>
         <p className="page-hero-description">{description}</p>
         <div className="hero-actions">
-          <a className="btn btn-primary" href={business.phone.href}><Icon name="phone" className="icon-sm" />Call {business.phone.display}</a>
-          <a className="btn btn-outline" href={business.whatsapp.href} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" className="icon-sm" />WhatsApp</a>
+          <a className="btn btn-primary" href={business.phone.href}>
+            <Icon name="phone" className="icon-sm" />
+            Call {business.phone.display}
+          </a>
+          <a className="btn btn-outline" href={business.whatsapp.href} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" className="icon-sm" />
+            WhatsApp
+          </a>
         </div>
         {children}
       </div>

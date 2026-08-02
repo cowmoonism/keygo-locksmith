@@ -17,4 +17,7 @@ interface CloudflareEnv {
   LEAD_WEBHOOK_URL?: string;
   LEAD_WEBHOOK_TOKEN?: string;
   RATE_LIMIT_SALT?: string;
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  TURNSTILE_EXPECTED_HOSTNAMES?: string;
 }

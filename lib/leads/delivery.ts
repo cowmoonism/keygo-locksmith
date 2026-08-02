@@ -11,9 +11,18 @@ export interface LeadDeliveryEnvironment {
   readonly LEAD_WEBHOOK_TOKEN?: string;
 }
 
-export type DeliveryResult = { readonly ok: true } | { readonly ok: false; readonly reason: "disabled" | "misconfigured" | "upstream" };
+export type DeliveryResult =
+  { readonly ok: true } | { readonly ok: false; readonly reason: "disabled" | "misconfigured" | "upstream" };
 
-export async function deliverLead(lead: NormalizedLead, env: LeadDeliveryEnvironment, fetcher: typeof fetch = fetch): Promise<DeliveryResult> {
+export interface LeadDeliveryProvider {
+  deliver(lead: NormalizedLead): Promise<DeliveryResult>;
+}
+
+export async function deliverLead(
+  lead: NormalizedLead,
+  env: LeadDeliveryEnvironment,
+  fetcher: typeof fetch = fetch,
+): Promise<DeliveryResult> {
   if (!env.LEAD_PROVIDER || env.LEAD_PROVIDER === "disabled") return { ok: false, reason: "disabled" };
 
   if (env.LEAD_PROVIDER === "google_forms") {
@@ -22,7 +31,8 @@ export async function deliverLead(lead: NormalizedLead, env: LeadDeliveryEnviron
     const nameEntry = env.GOOGLE_FORM_NAME_ENTRY;
     const phoneEntry = env.GOOGLE_FORM_PHONE_ENTRY;
     const messageEntry = env.GOOGLE_FORM_MESSAGE_ENTRY;
-    if (!formId || !serviceEntry || !nameEntry || !phoneEntry || !messageEntry) return { ok: false, reason: "misconfigured" };
+    if (!formId || !serviceEntry || !nameEntry || !phoneEntry || !messageEntry)
+      return { ok: false, reason: "misconfigured" };
     const body = new URLSearchParams({
       [serviceEntry]: lead.service,
       [nameEntry]: lead.name,
@@ -52,7 +62,8 @@ export async function deliverLead(lead: NormalizedLead, env: LeadDeliveryEnviron
   } catch {
     return { ok: false, reason: "misconfigured" };
   }
-  if (webhookUrl.protocol !== "https:" && webhookUrl.hostname !== "localhost") return { ok: false, reason: "misconfigured" };
+  if (webhookUrl.protocol !== "https:" && webhookUrl.hostname !== "localhost")
+    return { ok: false, reason: "misconfigured" };
 
   try {
     const response = await fetcher(webhookUrl, {

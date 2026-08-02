@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { business, businessEntityId, getSiteEnvironment, PRODUCTION_ORIGIN, websiteEntityId } from "@/content/business";
 import { cities } from "@/content/cities";
-import type { ServicePageContent } from "@/content/types";
+import type { FaqItem, ServicePageContent } from "@/content/types";
 
 interface MetadataInput {
   readonly title: string;
@@ -25,7 +25,13 @@ export function createPageMetadata({ title, description, path, indexable = true 
     robots: {
       index: canIndex,
       follow: canIndex,
-      googleBot: { index: canIndex, follow: canIndex, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+      googleBot: {
+        index: canIndex,
+        follow: canIndex,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
     openGraph: {
       type: "website",
@@ -33,7 +39,14 @@ export function createPageMetadata({ title, description, path, indexable = true 
       siteName: business.name,
       title,
       description,
-      images: [{ url: canonicalUrl(business.socialImage), width: 1200, height: 630, alt: `${business.name} mobile locksmith service` }],
+      images: [
+        {
+          url: canonicalUrl(business.socialImage),
+          width: 1200,
+          height: 630,
+          alt: `${business.name} mobile locksmith service`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
@@ -143,5 +156,17 @@ export function webPageSchema(name: string, description: string, path: string) {
     isPartOf: { "@id": websiteEntityId },
     about: { "@id": businessEntityId },
     inLanguage: "en-US",
+  };
+}
+
+export function faqPageSchema(faqs: readonly FaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
   };
 }

@@ -6,22 +6,22 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
   },
   "images": {
-    "binding": "IMAGES"
+    "binding": "IMAGES",
   },
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "keygo-locksmith"
-    }
+      "service": "keygo-locksmith",
+    },
   ],
   "vars": {
     "NEXTJS_ENV": "development",
     "NEXT_PUBLIC_SITE_ENV": "development",
     "NEXT_PUBLIC_SITE_URL": "http://localhost:8787",
-    "LEAD_PROVIDER": "disabled"
+    "LEAD_PROVIDER": "disabled",
   },
   "env": {
     "staging": {
@@ -30,14 +30,18 @@
         "NEXTJS_ENV": "production",
         "NEXT_PUBLIC_SITE_ENV": "staging",
         "NEXT_PUBLIC_SITE_URL": "https://keygo-locksmith-staging.workers.dev",
-        "LEAD_PROVIDER": "disabled"
+        "TURNSTILE_EXPECTED_HOSTNAMES": "keygo-locksmith-staging.workers.dev",
+        "LEAD_PROVIDER": "disabled",
       },
       "services": [
         {
           "binding": "WORKER_SELF_REFERENCE",
-          "service": "keygo-locksmith-staging"
-        }
-      ]
+          "service": "keygo-locksmith-staging",
+        },
+      ],
+      "images": {
+        "binding": "IMAGES",
+      },
     },
     "production": {
       "name": "keygo-locksmith-production",
@@ -45,14 +49,18 @@
         "NEXTJS_ENV": "production",
         "NEXT_PUBLIC_SITE_ENV": "production",
         "NEXT_PUBLIC_SITE_URL": "https://keygolocksmith.com",
-        "LEAD_PROVIDER": "disabled"
+        "TURNSTILE_EXPECTED_HOSTNAMES": "keygolocksmith.com",
+        "LEAD_PROVIDER": "disabled",
       },
       "services": [
         {
           "binding": "WORKER_SELF_REFERENCE",
-          "service": "keygo-locksmith-production"
-        }
-      ]
-    }
-  }
+          "service": "keygo-locksmith-production",
+        },
+      ],
+      "images": {
+        "binding": "IMAGES",
+      },
+    },
+  },
 }

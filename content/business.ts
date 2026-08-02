@@ -1,5 +1,4 @@
 export const PRODUCTION_ORIGIN = "https://keygolocksmith.com";
-export const DEPRECATED_PHONE = "(206) 410-4130";
 
 export const business = {
   name: "KeyGo Locksmith Service",
@@ -26,15 +25,7 @@ export const business = {
     compactDisplay: "8 AM–12 AM daily",
     opens: "08:00",
     closes: "23:59",
-    days: [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-      "Sunday",
-    ],
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
   },
   warranty: {
     workmanship: "1-year workmanship warranty",
@@ -45,7 +36,7 @@ export const business = {
     suburbs: "45–60 minutes",
     disclaimer: "Arrival times are estimates and depend on technician availability, traffic, and location.",
   },
-  socialImage: "/og-keygo.jpg",
+  socialImage: "/images/keygo-social-card.webp",
 } as const;
 
 export type SiteEnvironment = "development" | "staging" | "production";

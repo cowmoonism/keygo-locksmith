@@ -42,7 +42,9 @@ export function Header() {
           <ul className="nav-list">
             {primaryNavigation.map((item, index) => (
               <li key={item.href}>
-                <Link ref={index === 0 ? firstLinkRef : undefined} href={item.href} onClick={() => setIsOpen(false)}>{item.label}</Link>
+                <Link ref={index === 0 ? firstLinkRef : undefined} href={item.href} onClick={() => setIsOpen(false)}>
+                  {item.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -60,9 +62,13 @@ export function Header() {
           aria-controls="primary-navigation"
           onClick={() => setIsOpen((value) => !value)}
         >
-          <span /><span /><span />
+          <span />
+          <span />
+          <span />
         </button>
-        {isOpen ? <button className="menu-backdrop" type="button" aria-label="Close menu" onClick={() => setIsOpen(false)} /> : null}
+        {isOpen ? (
+          <button className="menu-backdrop" type="button" aria-label="Close menu" onClick={() => setIsOpen(false)} />
+        ) : null}
       </div>
     </header>
   );

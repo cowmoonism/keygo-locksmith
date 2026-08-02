@@ -11,6 +11,30 @@ interface LegalPageProps {
 }
 
 export function LegalPage({ title, description, path, children }: LegalPageProps) {
-  const breadcrumbs = [{ name: "Home", path: "/" }, { name: title, path }] as const;
-  return <><div className="container"><Breadcrumbs items={breadcrumbs} /></div><section className="legal-hero"><div className="container"><p className="eyebrow">Legal</p><h1>{title}</h1><p>{description}</p><p className="last-updated">Last updated: August 2, 2026</p></div></section><section className="legal-content"><div className="container"><article className="legal-prose">{children}</article></div></section><JsonLd data={breadcrumbSchema(breadcrumbs)} /><JsonLd data={webPageSchema(title, description, path)} /></>;
+  const breadcrumbs = [
+    { name: "Home", path: "/" },
+    { name: title, path },
+  ] as const;
+  return (
+    <>
+      <div className="container">
+        <Breadcrumbs items={breadcrumbs} />
+      </div>
+      <section className="legal-hero">
+        <div className="container">
+          <p className="eyebrow">Legal</p>
+          <h1>{title}</h1>
+          <p>{description}</p>
+          <p className="last-updated">Last updated: August 2, 2026</p>
+        </div>
+      </section>
+      <section className="legal-content">
+        <div className="container">
+          <article className="legal-prose">{children}</article>
+        </div>
+      </section>
+      <JsonLd data={breadcrumbSchema(breadcrumbs)} />
+      <JsonLd data={webPageSchema(title, description, path)} />
+    </>
+  );
 }

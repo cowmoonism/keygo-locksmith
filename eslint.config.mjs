@@ -9,6 +9,8 @@ export default defineConfig([
     ".next/**",
     ".open-next/**",
     ".npm-cache/**",
+    ".wrangler/**",
+    ".wrangler-config/**",
     "node_modules/**",
     "legacy-static/**",
     "js/**",

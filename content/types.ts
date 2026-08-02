@@ -5,6 +5,11 @@ export interface PriceItem {
   readonly value: string;
 }
 
+export interface FaqItem {
+  readonly question: string;
+  readonly answer: string;
+}
+
 export interface ServicePageContent {
   readonly slug: string;
   readonly title: string;
@@ -16,6 +21,7 @@ export interface ServicePageContent {
   readonly preparation: readonly string[];
   readonly pricing: readonly PriceItem[];
   readonly relatedSlugs: readonly string[];
+  readonly faqs: readonly FaqItem[];
 }
 
 export type CityPublicationStatus = "published" | "draft";
