@@ -1,0 +1,25 @@
+name: SEO or local content request
+description: Propose verified service, city, or business content.
+title: "[Content] "
+labels: [content, seo]
+body:
+  - type: dropdown
+    id: content_type
+    attributes:
+      label: Content type
+      options: [Service, City, Business fact, Internal link, Metadata, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Owner-provided evidence and source
+      description: Do not include customer PII. Explain how every local claim can be verified.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Requested change
+    validations:
+      required: true

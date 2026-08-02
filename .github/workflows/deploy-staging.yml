@@ -1,0 +1,35 @@
+name: Deploy staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    environment: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_PUBLIC_SITE_ENV: staging
+      NEXT_PUBLIC_SITE_URL: https://keygo-locksmith-staging.workers.dev
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run validate
+      - run: npm run build:cloudflare
+      - name: Require owner-configured staging bindings
+        run: |
+          grep -q '"binding": "RATE_LIMIT"' wrangler.jsonc || {
+            echo "Add the staging RATE_LIMIT KV binding described in docs/CLOUDFLARE_DEPLOYMENT.md before deployment."
+            exit 1
+          }
+      - run: npx opennextjs-cloudflare deploy --env staging

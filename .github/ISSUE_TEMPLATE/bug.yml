@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a reproducible website defect without customer PII.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include customer names, phone numbers, messages, tokens, credentials, or private addresses.
+  - type: input
+    id: route
+    attributes:
+      label: Route
+      placeholder: /services/car-lockout
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps and expected result
+    validations:
+      required: true
+  - type: dropdown
+    id: viewport
+    attributes:
+      label: Viewport
+      options: [Mobile, Tablet, Desktop, Not applicable]
+    validations:
+      required: true
