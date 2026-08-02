@@ -1,27 +1,35 @@
-# OS files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
+# Dependencies and package-manager cache
+node_modules/
+.npm-cache/
 
-# Editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
+# Next.js and OpenNext output
+.next/
+.open-next/
+out/
 
-# Logs
-*.log
-npm-debug.log*
+# Cloudflare local state and generated bindings
+.wrangler/
+.wrangler-config/
+.dev.vars
+cloudflare-env.d.ts
 
-# Temporary files
-*.tmp
-*.temp
+# Tests and reports
+playwright-report/
+test-results/
+coverage/
 
-# Environment variables
+# Environment files (the example is intentionally tracked)
 .env
 .env.local
+.env.*.local
+!.env.example
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+*.log
+*.tsbuildinfo
+
+# Local handoff archives
+*.zip
+!tests/fixtures/*.zip

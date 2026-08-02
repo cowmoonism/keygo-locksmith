@@ -1,0 +1,84 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { business } from "@/content/business";
+
+type SubmissionState = { readonly kind: "idle" } | { readonly kind: "pending" } | { readonly kind: "success"; readonly message: string } | { readonly kind: "error"; readonly message: string };
+
+export function LeadForm() {
+  const [state, setState] = useState<SubmissionState>({ kind: "idle" });
+  const [startedAt, setStartedAt] = useState(() => Date.now());
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+
+    const data = new FormData(form);
+    setState({ kind: "pending" });
+
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service: data.get("service"),
+          name: data.get("name"),
+          phone: data.get("phone"),
+          message: data.get("message"),
+          company: data.get("company"),
+          submittedAt: startedAt,
+        }),
+      });
+      const result = (await response.json()) as { ok?: boolean; message?: string };
+      if (!response.ok || !result.ok) throw new Error(result.message ?? "We could not confirm delivery. Please call us instead.");
+
+      setState({ kind: "success", message: result.message ?? "Your request was delivered." });
+      form.reset();
+      setStartedAt(Date.now());
+    } catch (error) {
+      setState({ kind: "error", message: error instanceof Error ? error.message : "We could not confirm delivery. Please call us instead." });
+    }
+  }
+
+  return (
+    <form className="contact-form" onSubmit={onSubmit} noValidate={false}>
+      <div className="form-group">
+        <label htmlFor="lead-service">Service type</label>
+        <select id="lead-service" name="service" required defaultValue="">
+          <option value="" disabled>Select a service type</option>
+          <option value="car">Vehicle</option>
+          <option value="home">Home</option>
+          <option value="business">Business</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div className="form-group">
+        <label htmlFor="lead-name">Name</label>
+        <input id="lead-name" name="name" type="text" autoComplete="name" minLength={2} maxLength={80} required />
+      </div>
+      <div className="form-group">
+        <label htmlFor="lead-phone">Phone</label>
+        <input id="lead-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" minLength={7} maxLength={30} pattern="[+()\-\. 0-9]{7,30}" aria-describedby="lead-phone-help" required />
+        <p id="lead-phone-help" className="field-help">A number where the technician can reach you.</p>
+      </div>
+      <div className="form-group">
+        <label htmlFor="lead-message">What do you need help with?</label>
+        <textarea id="lead-message" name="message" rows={5} maxLength={1000} placeholder="Vehicle or door details and service location" />
+      </div>
+      <div className="honeypot" aria-hidden="true">
+        <label htmlFor="lead-company">Company website</label>
+        <input id="lead-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+      <button className="btn btn-primary btn-submit" type="submit" disabled={state.kind === "pending"}>
+        {state.kind === "pending" ? "Sending…" : "Request service"}
+      </button>
+      <p className="form-note">By submitting, you agree to the <Link href="/privacy-policy">Privacy Policy</Link> and <Link href="/terms-of-use">Terms of Use</Link>. For immediate help, call <a href={business.phone.href}>{business.phone.display}</a>.</p>
+      <div className={`form-status ${state.kind}`} aria-live="polite" role={state.kind === "error" ? "alert" : "status"}>
+        {state.kind === "success" || state.kind === "error" ? state.message : null}
+      </div>
+    </form>
+  );
+}

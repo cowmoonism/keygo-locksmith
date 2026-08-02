@@ -1,0 +1,19 @@
+interface CloudflareEnv {
+  RATE_LIMIT?: {
+    get(key: string): Promise<string | null>;
+    put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  };
+  NEXTJS_ENV: string;
+  NEXT_PUBLIC_SITE_ENV: "development" | "staging" | "production";
+  NEXT_PUBLIC_SITE_URL: string;
+  ALLOWED_ORIGINS?: string;
+  LEAD_PROVIDER: "disabled" | "google_forms" | "webhook";
+  GOOGLE_FORM_ID?: string;
+  GOOGLE_FORM_SERVICE_ENTRY?: string;
+  GOOGLE_FORM_NAME_ENTRY?: string;
+  GOOGLE_FORM_PHONE_ENTRY?: string;
+  GOOGLE_FORM_MESSAGE_ENTRY?: string;
+  LEAD_WEBHOOK_URL?: string;
+  LEAD_WEBHOOK_TOKEN?: string;
+  RATE_LIMIT_SALT?: string;
+}

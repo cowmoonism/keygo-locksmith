@@ -1,0 +1,12 @@
+.next
+.open-next
+.npm-cache
+node_modules
+coverage
+playwright-report
+test-results
+tests/visual-baseline
+public/images
+public/works
+legacy-static
+keygo.zip

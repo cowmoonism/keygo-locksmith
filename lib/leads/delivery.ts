@@ -1,0 +1,72 @@
+import type { NormalizedLead } from "./schema";
+
+export interface LeadDeliveryEnvironment {
+  readonly LEAD_PROVIDER?: "disabled" | "google_forms" | "webhook";
+  readonly GOOGLE_FORM_ID?: string;
+  readonly GOOGLE_FORM_SERVICE_ENTRY?: string;
+  readonly GOOGLE_FORM_NAME_ENTRY?: string;
+  readonly GOOGLE_FORM_PHONE_ENTRY?: string;
+  readonly GOOGLE_FORM_MESSAGE_ENTRY?: string;
+  readonly LEAD_WEBHOOK_URL?: string;
+  readonly LEAD_WEBHOOK_TOKEN?: string;
+}
+
+export type DeliveryResult = { readonly ok: true } | { readonly ok: false; readonly reason: "disabled" | "misconfigured" | "upstream" };
+
+export async function deliverLead(lead: NormalizedLead, env: LeadDeliveryEnvironment, fetcher: typeof fetch = fetch): Promise<DeliveryResult> {
+  if (!env.LEAD_PROVIDER || env.LEAD_PROVIDER === "disabled") return { ok: false, reason: "disabled" };
+
+  if (env.LEAD_PROVIDER === "google_forms") {
+    const formId = env.GOOGLE_FORM_ID;
+    const serviceEntry = env.GOOGLE_FORM_SERVICE_ENTRY;
+    const nameEntry = env.GOOGLE_FORM_NAME_ENTRY;
+    const phoneEntry = env.GOOGLE_FORM_PHONE_ENTRY;
+    const messageEntry = env.GOOGLE_FORM_MESSAGE_ENTRY;
+    if (!formId || !serviceEntry || !nameEntry || !phoneEntry || !messageEntry) return { ok: false, reason: "misconfigured" };
+    const body = new URLSearchParams({
+      [serviceEntry]: lead.service,
+      [nameEntry]: lead.name,
+      [phoneEntry]: lead.phone,
+      [messageEntry]: lead.message,
+    });
+
+    try {
+      const response = await fetcher(`https://docs.google.com/forms/d/e/${encodeURIComponent(formId)}/formResponse`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body,
+        redirect: "follow",
+        signal: AbortSignal.timeout(8_000),
+      });
+      return response.ok ? { ok: true } : { ok: false, reason: "upstream" };
+    } catch {
+      return { ok: false, reason: "upstream" };
+    }
+  }
+
+  if (!env.LEAD_WEBHOOK_URL) return { ok: false, reason: "misconfigured" };
+
+  let webhookUrl: URL;
+  try {
+    webhookUrl = new URL(env.LEAD_WEBHOOK_URL);
+  } catch {
+    return { ok: false, reason: "misconfigured" };
+  }
+  if (webhookUrl.protocol !== "https:" && webhookUrl.hostname !== "localhost") return { ok: false, reason: "misconfigured" };
+
+  try {
+    const response = await fetcher(webhookUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(env.LEAD_WEBHOOK_TOKEN ? { Authorization: `Bearer ${env.LEAD_WEBHOOK_TOKEN}` } : {}),
+      },
+      body: JSON.stringify({ ...lead, source: "keygolocksmith.com", receivedAt: new Date().toISOString() }),
+      redirect: "error",
+      signal: AbortSignal.timeout(8_000),
+    });
+    return response.ok ? { ok: true } : { ok: false, reason: "upstream" };
+  } catch {
+    return { ok: false, reason: "upstream" };
+  }
+}
