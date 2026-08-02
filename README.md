@@ -1,6 +1,7 @@
 # KeyGo Locksmith website
 
-Maintainer: `cowmoonism <cowmoonism@gmail.com>`  
+Maintainer: `cowmoonism <cowmoonism@gmail.com>`
+
 Repository: `https://github.com/cowmoonism/keygo-locksmith`
 
 Production-ready migration of the KeyGo static website to Next.js App Router, strict TypeScript, and Cloudflare Workers through OpenNext. The approved green/white layout and conversion hierarchy are preserved; public business facts are centralized in `content/business.ts`.
