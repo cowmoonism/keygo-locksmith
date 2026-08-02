@@ -1,82 +1,84 @@
-# KeyGo Locksmith Service Website
+# KeyGo Locksmith website
 
-Профессиональный сайт для мобильного сервиса слесарных работ KeyGo Locksmith Service.
+Production-ready migration of the KeyGo static website to Next.js App Router, strict TypeScript, and Cloudflare Workers through OpenNext. The approved green/white layout and conversion hierarchy are preserved; public business facts are centralized in `content/business.ts`.
 
-## Структура проекта
+The live domain is `https://keygolocksmith.com`, but this repository does not attach or deploy that production domain automatically.
 
-```
-/
-├── index.html              # Главная страница
-├── privacy-policy.html     # Политика конфиденциальности
-├── terms-of-use.html       # Условия использования
-├── css/
-│   └── styles.css         # Стили сайта
-├── js/
-│   └── script.js          # JavaScript логика (формы, интерактивность)
-├── images/
-│   ├── logo.jpg           # Логотип компании
-│   ├── key.png            # Favicon (иконка сайта)
-│   ├── call-icon.svg      # Иконка звонка
-│   ├── whatsapp-icon.svg  # Иконка WhatsApp
-│   ├── carLogos/          # Логотипы автомобильных брендов
-│   │   ├── bmw-logo.svg
-│   │   ├── mercedes-logo.svg
-│   │   ├── audi-logo.svg
-│   │   └── ... (другие бренды)
-│   └── ... (другие изображения)
-├── works/                 # Фотографии выполненных работ
-│   ├── bmw_key.jpeg
-│   ├── ignition.jpeg
-│   └── rekey.jpeg
-├── docs/                  # Документация
-│   ├── FORM_SETUP.md
-│   ├── GOOGLE_FORMS_SETUP.md
-│   ├── QUICK_SETUP.md
-│   └── ...
-├── start-server.sh        # Скрипт для запуска локального сервера
-└── start-ngrok.sh         # Скрипт для запуска ngrok туннеля
+## Stack and runtime
 
+- Next.js 16 App Router with React Server Components by default.
+- Static generation for marketing, legal, 13 service, and 7 published city-detail pages.
+- One Node.js route handler for `POST /api/leads`.
+- OpenNext Cloudflare Workers bundle with Workers Static Assets SSG cache.
+- Vitest, Playwright, axe, visual regression, and lab performance budgets.
+- Exact package versions and `package-lock.json`.
+
+The legacy HTML/CSS/JS files remain in the repository as migration evidence but are not part of the Next.js deployment.
+
+## Local setup
+
+Requirements: Node.js 20.9 or newer (Node 24 is used in CI) and npm.
+
+```powershell
+Copy-Item .env.example .env.local
+npm ci
+npm run dev
 ```
 
-## Быстрый старт
+Open `http://localhost:3000`. The online form fails safely until Turnstile and a real delivery provider are configured. Never put a production Turnstile secret in a `NEXT_PUBLIC_*` variable.
 
-### Локальный запуск
+## Validation
 
-```bash
-./start-server.sh
+```powershell
+npm run validate
+npm run build
+npm run build:cloudflare
+npm run test:e2e
 ```
 
-Сайт будет доступен по адресу: `http://localhost:8000`
+For E2E against the Cloudflare-compatible runtime:
 
-### Запуск с ngrok (для тестирования извне)
-
-```bash
-./start-ngrok.sh
+```powershell
+$env:NEXT_PUBLIC_SITE_ENV = "staging"
+$env:NEXT_PUBLIC_SITE_URL = "https://keygo-locksmith-staging.workers.dev"
+$env:NEXT_PUBLIC_TURNSTILE_SITE_KEY = "<staging-site-key>"
+npm run build:cloudflare
+npm run preview:worker
 ```
 
-## Развертывание
+Then, in another terminal:
 
-Для развертывания на хостинге просто загрузите все файлы на сервер, сохраняя структуру папок.
+```powershell
+$env:PLAYWRIGHT_BASE_URL = "http://127.0.0.1:8787"
+$env:EXPECT_NOINDEX = "true"
+npm run test:e2e
+```
 
-**Важно:** Убедитесь, что:
-- Все пути к файлам в HTML корректны
-- `index.html` находится в корневой директории
-- Структура папок `css/`, `js/`, `images/` сохранена
+OpenNext warns that Windows is less predictable than Linux; the verified local Worker build and preview pass here, while CI uses Ubuntu for the release gate.
 
-## Технологии
+## Content model
 
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- Google Forms (для обработки заявок)
+- `content/business.ts`: legal/brand name, canonical origin, phone, WhatsApp, email, hours, license, storefront status, defaults.
+- `content/services.ts`: 13 complete service intents, related services, preparation, pricing qualifiers, and visible FAQ content.
+- `content/cities.ts`: all 19 confirmed cities with explicit `published` or `draft` state; only 7 strong pages are indexable.
+- `lib/seo.ts`: metadata helpers and JSON-LD derived from verified typed data.
 
-## Контакты
+Do not add a city page, review, staff identity, response guarantee, address, coordinates, or local job claim without owner-provided evidence.
 
-- **Телефон:** +1 (206) 746-8980
-- **WhatsApp:** +1 (206) 746-8990
-- **Email:** info@keygolocksmith.com
-- **Адрес:** 9009 W MALL DR APT 2411, EVERETT, WA, 98208
+## Lead form
 
-## Лицензия
+The browser sends JSON only to `/api/leads`. The server applies strict Zod validation, origin and size checks, honeypot/timing checks, hashed KV rate limits, Turnstile Siteverify with action/hostname validation, submission deduplication, provider timeouts, and confirmed delivery semantics. No lead PII is written to browser storage or application logs.
 
-© 2026 GOKEY LLC. Все права защищены.
+Required deployment configuration is listed in `.env.example` and `docs/CLOUDFLARE_DEPLOYMENT.md`. Production remains fail-closed when KV, Turnstile, or provider configuration is absent.
+
+## Documentation
+
+Start with:
+
+- `docs/ARCHITECTURE.md`
+- `docs/CLOUDFLARE_DEPLOYMENT.md` (includes a no-GitHub, files-only workflow)
+- `docs/MIGRATION_AUDIT.md`
+- `docs/FINAL_VALIDATION.md`
+- `docs/OWNER_DECISIONS_REQUIRED.md`
+
+These documents, source files, tests, environment templates, Git metadata, and lockfiles are not served by the Worker because only `.open-next/worker.js` and `.open-next/assets` are deployed.

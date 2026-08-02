@@ -10,33 +10,33 @@ This report records the legacy site before the Next.js implementation begins. No
 
 - The repository is a plain static site. There is no `package.json`, package manager lockfile, framework, build command, test runner, or CI workflow.
 - Runtime files are `index.html`, `privacy-policy.html`, `terms-of-use.html`, `css/styles.css`, and `js/script.js`.
-- Supporting material includes `README.md`, `GOOGLE_FORMS_SETUP.md`, shell scripts, `robots.txt`, `sitemap.xml`, images, car-brand logos, three job photographs, and a local deployment archive (`keygo.zip`).
+- Baseline supporting material included `README.md`, a legacy `GOOGLE_FORMS_SETUP.md`, shell scripts, `robots.txt`, `sitemap.xml`, images, car-brand logos, three job photographs, and a local deployment archive (`keygo.zip`). Obsolete setup notes were removed after the baseline was committed because they instructed browser-side lead storage and conflicted with the server endpoint.
 - Git has one historical commit and a GitHub remote, but the owner reported that GitHub access is unavailable. Existing working-tree changes have therefore been treated as owner-owned source and preserved.
 - The legacy site was served locally from `http://127.0.0.1:8765` for baseline inspection.
 
 ## Route inventory
 
-| Legacy route | Purpose | Indexing/metadata state | Migration target |
-| --- | --- | --- | --- |
-| `/` (`index.html`) | One-page marketing site, services, coverage, work examples, pricing, contact form | Canonical, description, OG/Twitter tags, one inline JSON-LD graph | `/` |
-| `/privacy-policy.html` | Privacy policy | Title only; no canonical, description, social metadata, or JSON-LD | `/privacy-policy` plus permanent legacy redirect |
-| `/terms-of-use.html` | Terms | Title only; no canonical, description, social metadata, or JSON-LD | `/terms-of-use` plus permanent legacy redirect |
+| Legacy route           | Purpose                                                                           | Indexing/metadata state                                            | Migration target                                 |
+| ---------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
+| `/` (`index.html`)     | One-page marketing site, services, coverage, work examples, pricing, contact form | Canonical, description, OG/Twitter tags, one inline JSON-LD graph  | `/`                                              |
+| `/privacy-policy.html` | Privacy policy                                                                    | Title only; no canonical, description, social metadata, or JSON-LD | `/privacy-policy` plus permanent legacy redirect |
+| `/terms-of-use.html`   | Terms                                                                             | Title only; no canonical, description, social metadata, or JSON-LD | `/terms-of-use` plus permanent legacy redirect   |
 
 The homepage navigation is hash-based (`#services`, `#about`, `#coverage`, `#process`, `#automotive`, `#cases`, `#pricing`, `#contact`). There are no real service-detail or city-detail routes in the legacy site.
 
 ## Business data found in source
 
-| Field | Legacy value | Migration handling |
-| --- | --- | --- |
-| Business name | KeyGo Locksmith Service | Central typed source of truth |
-| Primary phone | `(206) 746-8980`, `tel:+12067468980` | Confirmed current primary number |
-| WhatsApp | `(206) 746-8990`, `https://wa.me/12067468990` | Confirmed WhatsApp-only number |
-| Deprecated phone | `(206) 410-4130` | Not present in the current working tree; automated negative test required |
-| Email | `info@keygolocksmith.com` | Central typed source of truth |
-| Hours | `8 AM - 12 AM Daily` | Must be represented consistently in copy and schema |
-| License | `605978466-001-0001` | Central typed source; owner verification still required |
-| Street address | `9009 W MALL DR APT 2411, EVERETT, WA, 98208` | Appears to be an apartment/private address; suppress from public UI and schema until the owner confirms a public storefront |
-| Geo coordinates | `47.9789, -122.2021` | Treat as unverified and omit unless the owner confirms accuracy and publication permission |
+| Field            | Legacy value                                  | Migration handling                                                                                                          |
+| ---------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Business name    | KeyGo Locksmith Service                       | Central typed source of truth                                                                                               |
+| Primary phone    | `(206) 746-8980`, `tel:+12067468980`          | Confirmed current primary number                                                                                            |
+| WhatsApp         | `(206) 746-8990`, `https://wa.me/12067468990` | Confirmed WhatsApp-only number                                                                                              |
+| Deprecated phone | `(206) 410-4130`                              | Not present in the current working tree; automated negative test required                                                   |
+| Email            | `info@keygolocksmith.com`                     | Central typed source of truth                                                                                               |
+| Hours            | `8 AM - 12 AM Daily`                          | Must be represented consistently in copy and schema                                                                         |
+| License          | `605978466-001-0001`                          | Central typed source; owner verification still required                                                                     |
+| Street address   | `9009 W MALL DR APT 2411, EVERETT, WA, 98208` | Appears to be an apartment/private address; suppress from public UI and schema until the owner confirms a public storefront |
+| Geo coordinates  | `47.9789, -122.2021`                          | Treat as unverified and omit unless the owner confirms accuracy and publication permission                                  |
 
 ## Content and information architecture
 
@@ -77,7 +77,7 @@ The work gallery has three local photographs (`bmw_key.jpeg`, `rekey.jpeg`, `ign
 - There is no server-side validation, normalization, rate limiting, honeypot, time-to-submit defense, origin validation, request-size cap, or structured error contract.
 - The legal pages load `script.js` from the wrong root path instead of `js/script.js`.
 - Third-party links opened with `target="_blank"` do not consistently include `rel="noopener noreferrer"`.
-- If the repository root is uploaded wholesale, `GOOGLE_FORMS_SETUP.md`, shell scripts, and `keygo.zip` can become publicly accessible.
+- If the repository root is uploaded wholesale, internal documentation, source, tests, and `keygo.zip` can become publicly accessible. OpenNext/Wrangler publishes only the worker bundle and runtime assets.
 - Required security headers are not configured at the application or hosting layer.
 
 ## Asset baseline
@@ -101,4 +101,3 @@ Screenshots were captured before implementation at 390×844, 768×1024, and 1440
 4. Replace the false-success browser form with a secure server-side Cloudflare-compatible endpoint.
 5. Implement a consistent metadata/JSON-LD graph, clean URLs, redirects, dynamic sitemap, robots rules, and staging `noindex` controls.
 6. Add automated unit, integration, browser, accessibility, visual, build, and header checks before any staging handoff.
-
