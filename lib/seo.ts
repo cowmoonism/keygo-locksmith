@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { business, businessEntityId, getSiteEnvironment, PRODUCTION_ORIGIN, websiteEntityId } from "@/content/business";
 import { cities } from "@/content/cities";
-import type { FaqItem, ServicePageContent } from "@/content/types";
+import type { CityContent, FaqItem, ServicePageContent } from "@/content/types";
 
 interface MetadataInput {
   readonly title: string;
@@ -142,6 +142,20 @@ export function serviceSchema(service: ServicePageContent) {
       url: canonicalUrl(`/services/${service.slug}`),
       priceCurrency: "USD",
     })),
+  };
+}
+
+export function cityServiceSchema(city: CityContent) {
+  const path = `/service-areas/${city.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${canonicalUrl(path)}#service`,
+    name: city.h1 ?? `Mobile locksmith service in ${city.name}, WA`,
+    description: city.seoDescription,
+    provider: { "@id": businessEntityId },
+    areaServed: { "@type": "City", name: `${city.name}, Washington` },
+    url: canonicalUrl(path),
   };
 }
 

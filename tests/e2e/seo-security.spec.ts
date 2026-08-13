@@ -28,6 +28,7 @@ test("all sitemap routes are canonical, indexable, unique, linked, and healthy",
   for (const path of paths) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
+    expect(response?.request().redirectedFrom(), `canonical route redirected: ${path}`).toBeNull();
     await expect(page.locator("h1"), path).toHaveCount(1);
     if (expectNoIndex) await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute("content", /noindex/i);
     else await expect(page.locator('meta[name="robots"]'), path).not.toHaveAttribute("content", /noindex/i);
@@ -48,6 +49,29 @@ test("all sitemap routes are canonical, indexable, unique, linked, and healthy",
     const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(jsonLd.length, path).toBeGreaterThan(0);
     jsonLd.forEach((value) => expect(() => JSON.parse(value), path).not.toThrow());
+    if (/^\/(?:services|service-areas)\/.+/.test(path)) {
+      await expect(page.locator('nav[aria-label="Breadcrumb"]'), `${path} breadcrumb`).toHaveCount(1);
+    }
+    if (path.startsWith("/service-areas/")) {
+      const cityName = path
+        .split("/")
+        .at(-1)!
+        .split("-")
+        .map((part) => `${part[0]?.toUpperCase()}${part.slice(1)}`)
+        .join(" ");
+      expect(jsonLd.join("\n"), `${path} areaServed`).toContain(`\"name\":\"${cityName}, Washington\"`);
+      expect(jsonLd.join("\n"), `${path} fake address`).not.toContain("streetAddress");
+    }
+
+    const mainText = await page.locator("main").innerText();
+    expect(mainText, `${path} placeholder copy`).not.toMatch(/\b(?:TODO|TBD|lorem ipsum)\b|\{\{?\s*city\s*\}?\}/i);
+    const concealedText = await page
+      .locator('[hidden], [aria-hidden="true"], [style*="display: none"], [style*="visibility: hidden"]')
+      .allTextContents();
+    expect(
+      concealedText.filter((value) => value.replace(/\s+/g, " ").trim().length >= 80),
+      `${path} concealed keyword-like copy`,
+    ).toEqual([]);
 
     const links = await page
       .locator('a[href^="/"]')

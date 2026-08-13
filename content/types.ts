@@ -26,14 +26,33 @@ export interface ServicePageContent {
 
 export type CityPublicationStatus = "published" | "draft";
 
+export interface CityContentQuality {
+  readonly uniqueIntroduction: boolean;
+  readonly uniqueServiceContext: boolean;
+  readonly uniqueFaqs: boolean;
+  readonly verifiedLocalEvidence: boolean;
+  readonly usefulNearbyLinks: boolean;
+  readonly uniqueMetadata: boolean;
+  readonly noInventedClaims: boolean;
+  readonly ownerReviewComplete: boolean;
+}
+
 export interface CityContent {
   readonly slug: string;
   readonly name: string;
   readonly status: CityPublicationStatus;
   readonly indexable: boolean;
   readonly publicationReason: string;
-  readonly localGuidance?: string;
+  readonly seoTitle?: string;
+  readonly seoDescription?: string;
+  readonly h1?: string;
+  readonly listingSummary?: string;
+  readonly introduction?: string;
+  readonly serviceContext?: string;
+  readonly relevantServiceSlugs?: readonly string[];
+  readonly faqs?: readonly FaqItem[];
   readonly nearbyPublishedSlugs?: readonly string[];
+  readonly quality?: CityContentQuality;
 }
 
 export interface WorkCase {

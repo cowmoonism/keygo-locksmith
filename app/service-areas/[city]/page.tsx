@@ -6,10 +6,10 @@ import { CallToAction } from "@/components/CallToAction";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
-import { business, businessEntityId } from "@/content/business";
+import { business } from "@/content/business";
 import { cityMap, publishedCities } from "@/content/cities";
 import { serviceMap } from "@/content/services";
-import { breadcrumbSchema, canonicalUrl, createPageMetadata, faqPageSchema, webPageSchema } from "@/lib/seo";
+import { breadcrumbSchema, cityServiceSchema, createPageMetadata, faqPageSchema, webPageSchema } from "@/lib/seo";
 
 interface CityPageProps {
   readonly params: Promise<{ city: string }>;
@@ -23,10 +23,11 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
   const { city: slug } = await params;
   const city = cityMap.get(slug);
   if (!city || city.status !== "published") return { robots: { index: false, follow: false } };
-  const description = `Mobile automotive, residential, and commercial locksmith service in ${city.name}, Washington. Review preparation, price floors, and how to request service.`;
   return createPageMetadata({
-    title: `${city.name} Mobile Locksmith Service`,
-    description,
+    title: city.seoTitle ?? `${city.name} Mobile Locksmith Service`,
+    description:
+      city.seoDescription ??
+      `Request supported mobile automotive, residential, or commercial locksmith service in ${city.name}, Washington.`,
     path: `/service-areas/${city.slug}`,
   });
 }
@@ -34,9 +35,18 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
 export default async function CityPage({ params }: CityPageProps) {
   const { city: slug } = await params;
   const city = cityMap.get(slug);
-  if (!city || city.status !== "published" || !city.localGuidance) notFound();
+  if (
+    !city ||
+    city.status !== "published" ||
+    !city.h1 ||
+    !city.introduction ||
+    !city.serviceContext ||
+    !city.relevantServiceSlugs ||
+    !city.faqs
+  )
+    notFound();
   const path = `/service-areas/${city.slug}`;
-  const description = `KeyGo provides mobile locksmith service for authorized vehicle, home, and business requests in ${city.name}.`;
+  const description = city.seoDescription ?? city.introduction;
   const breadcrumbs = [
     { name: "Home", path: "/" },
     { name: "Service areas", path: "/service-areas" },
@@ -46,37 +56,17 @@ export default async function CityPage({ params }: CityPageProps) {
     city.nearbyPublishedSlugs
       ?.map((nearbySlug) => cityMap.get(nearbySlug))
       .filter((item): item is NonNullable<typeof item> => item?.status === "published") ?? [];
-  const featuredServices = ["car-lockout", "home-lockout", "commercial-locksmith"]
+  const featuredServices = city.relevantServiceSlugs
     .map((serviceSlug) => serviceMap.get(serviceSlug))
     .filter((service) => service !== undefined);
-  const faqs = [
-    { question: `What location details should I share for service in ${city.name}?`, answer: city.localGuidance },
-    {
-      question: `Does KeyGo have a walk-in storefront in ${city.name}?`,
-      answer: `No. KeyGo is represented as a mobile service-area business and does not claim a public storefront or local office in ${city.name}.`,
-    },
-  ] as const;
-  const localServiceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "@id": `${canonicalUrl(path)}#service`,
-    name: `Mobile locksmith service in ${city.name}, WA`,
-    description,
-    provider: { "@id": businessEntityId },
-    areaServed: { "@type": "City", name: `${city.name}, Washington` },
-    url: canonicalUrl(path),
-  };
+  const faqs = city.faqs;
 
   return (
     <>
       <div className="container">
         <Breadcrumbs items={breadcrumbs} />
       </div>
-      <PageHero
-        eyebrow={`${city.name}, Washington`}
-        title={`Mobile locksmith service in ${city.name}`}
-        description={`${description} Call with the exact location and job details so coverage, the estimate, and an arrival window can be confirmed.`}
-      />
+      <PageHero eyebrow={`${city.name}, Washington`} title={city.h1} description={city.introduction} />
       <section className="section-pad">
         <div className="container content-grid">
           <article className="content-card">
@@ -104,12 +94,8 @@ export default async function CityPage({ params }: CityPageProps) {
             </div>
           </article>
           <article className="content-card">
-            <h2>Helpful {city.name} arrival details</h2>
-            <p>{city.localGuidance}</p>
-            <p>
-              Have identity and ownership or property authorization ready. KeyGo does not represent a storefront or
-              office in {city.name}.
-            </p>
+            <h2>How the {city.name} request is confirmed</h2>
+            <p>{city.serviceContext}</p>
           </article>
         </div>
       </section>
@@ -121,7 +107,7 @@ export default async function CityPage({ params }: CityPageProps) {
             <article className="mini-card">
               <Icon name="map" />
               <h3>Exact location</h3>
-              <p>Address, safe meeting point, parking, gate, unit, or vehicle location.</p>
+              <p>Service address and the affected door or vehicle location.</p>
             </article>
             <article className="mini-card">
               <Icon name="key" />
@@ -168,7 +154,7 @@ export default async function CityPage({ params }: CityPageProps) {
       ) : null}
       <CallToAction title={`Request locksmith service in ${city.name}`} />
       <JsonLd data={breadcrumbSchema(breadcrumbs)} />
-      <JsonLd data={localServiceSchema} />
+      <JsonLd data={cityServiceSchema(city)} />
       <JsonLd data={faqPageSchema(faqs)} />
       <JsonLd data={webPageSchema(`${city.name} Mobile Locksmith Service`, description, path)} />
     </>

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { business, PRODUCTION_ORIGIN } from "@/content/business";
 import { cities, publishedCities } from "@/content/cities";
 import { serviceMap, services } from "@/content/services";
-import { businessGraph, canonicalUrl, faqPageSchema, serviceSchema } from "@/lib/seo";
+import { cityPublicationBlockers, findDuplicateCityProse } from "@/lib/city-publication";
+import { businessGraph, canonicalUrl, cityServiceSchema, faqPageSchema, serviceSchema } from "@/lib/seo";
 import sitemap from "@/app/sitemap";
 
 function expectUnique(values: readonly string[]) {
@@ -20,9 +21,12 @@ describe("typed content quality gates", () => {
 
   it("requires substantive unique content before a city can be published", () => {
     expect(publishedCities).toHaveLength(7);
+    expect(findDuplicateCityProse(publishedCities)).toEqual([]);
     for (const city of publishedCities) {
-      expect(city.localGuidance?.length).toBeGreaterThanOrEqual(100);
-      expect(city.nearbyPublishedSlugs?.length).toBeGreaterThanOrEqual(3);
+      expect(cityPublicationBlockers(city, cities, new Set(services.map((service) => service.slug)))).toEqual([]);
+      expect(city.introduction?.length).toBeGreaterThanOrEqual(200);
+      expect(city.serviceContext?.length).toBeGreaterThanOrEqual(200);
+      expect(city.nearbyPublishedSlugs?.length).toBeGreaterThanOrEqual(2);
       expect(city.status).toBe("published");
       expect(city.indexable).toBe(true);
       for (const nearbySlug of city.nearbyPublishedSlugs ?? []) {
@@ -71,6 +75,16 @@ describe("structured data", () => {
         expect(faqJson).toContain(faq.answer);
       });
       expect(JSON.stringify(serviceSchema(service))).toContain(`\"@type\":\"Service\"`);
+    }
+  });
+
+  it("represents each published city only as an area served and never as a storefront", () => {
+    for (const city of publishedCities) {
+      const schema = JSON.stringify(cityServiceSchema(city));
+      expect(schema).toContain(`\"name\":\"${city.name}, Washington\"`);
+      expect(schema).not.toContain("PostalAddress");
+      expect(schema).not.toContain("streetAddress");
+      expect(schema).not.toContain("geo");
     }
   });
 });

@@ -29,7 +29,7 @@ export default function ServiceAreasPage() {
                   <h2>{city.name}, WA</h2>
                   <p>
                     {city.status === "published"
-                      ? city.localGuidance
+                      ? city.listingSummary
                       : "Coverage is confirmed. A city detail page will remain unpublished until KeyGo can add useful, verifiable local information."}
                   </p>
                   {city.status === "published" ? (
