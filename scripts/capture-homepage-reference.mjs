@@ -41,7 +41,12 @@ try {
     await page.evaluate(async () => {
       await document.fonts.ready;
       document.documentElement.style.scrollBehavior = "auto";
+      for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight * 0.75) {
+        window.scrollTo(0, y);
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
       window.scrollTo(0, 0);
+      await new Promise((resolve) => setTimeout(resolve, 250));
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
     const outputPath = path.join(outputDirectory, `home-${viewport.width}.png`);

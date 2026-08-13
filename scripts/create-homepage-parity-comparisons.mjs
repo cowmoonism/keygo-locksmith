@@ -3,7 +3,10 @@ import path from "node:path";
 import sharp from "sharp";
 
 const root = process.cwd();
-const productionDirectory = path.join(root, "tests", "visual-reference", "production");
+const [referenceDirectoryArgument] = process.argv.slice(2);
+const productionDirectory = referenceDirectoryArgument
+  ? path.resolve(referenceDirectoryArgument)
+  : path.join(root, "tests", "visual-reference", "production");
 const implementationDirectory = path.join(root, "tests", "visual-reference", "implementation");
 const comparisonDirectory = path.join(root, "tests", "visual-reference", "comparison");
 const captures = [

@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-08-13T19:23:53.990Z",
-  "source": "http://127.0.0.1:8787",
+  "capturedAt": "2026-08-13T19:55:16.170Z",
+  "source": "https://keygo-locksmith-staging.withered-cell-4235.workers.dev",
   "viewports": {
     "390": {
       "counts": {
@@ -10,7 +10,7 @@
         "nav": 8,
         "serviceCards": 3
       },
-      "documentHeight": 15345,
+      "documentHeight": 15286,
       "rects": {
         "header": {
           "x": 0,
@@ -96,11 +96,11 @@
           "x": 24,
           "y": 12846.27,
           "width": 342,
-          "height": 1501.66
+          "height": 1441.97
         },
         "footer": {
           "x": 0,
-          "y": 14427.92,
+          "y": 14368.23,
           "width": 390,
           "height": 917.42
         }
@@ -114,7 +114,7 @@
           "fontFamily": "Inter, \"Inter Fallback\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "fontSize": "16px",
           "fontWeight": "400",
-          "height": "15345.3px",
+          "height": "15285.7px",
           "lineHeight": "25.6px",
           "maxWidth": "none",
           "paddingBottom": "0px",
@@ -292,7 +292,7 @@
         "nav": 8,
         "serviceCards": 3
       },
-      "documentHeight": 9308,
+      "documentHeight": 9225,
       "rects": {
         "header": {
           "x": 0,
@@ -378,11 +378,11 @@
           "x": 144,
           "y": 7726.17,
           "width": 1152,
-          "height": 940.92
+          "height": 858.19
         },
         "footer": {
           "x": 0,
-          "y": 8747.09,
+          "y": 8664.36,
           "width": 1440,
           "height": 561.13
         }
@@ -396,7 +396,7 @@
           "fontFamily": "Inter, \"Inter Fallback\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "fontSize": "16px",
           "fontWeight": "400",
-          "height": "9308.22px",
+          "height": "9225.48px",
           "lineHeight": "25.6px",
           "maxWidth": "none",
           "paddingBottom": "0px",
