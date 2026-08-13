@@ -37,6 +37,8 @@ The application has a defense-in-depth baseline suitable for a controlled stagin
 
 There is an external-system crash window between a provider accepting a request and the Worker persisting `primary_delivered`. The Durable Object prevents concurrent calls, but hard exactly-once behavior also requires the webhook destination to enforce the supplied idempotency key. Google Forms does not document this guarantee. This is an owner/provider decision, not a claim of solved distributed exactly-once delivery.
 
+The KV rate counter is also best-effort under concurrent requests because it uses a read followed by a write on an eventually consistent store. Turnstile and the per-submission Durable Object still prevent a burst from becoming duplicate delivery, but a strict request-rate ceiling would require an approved Cloudflare Rate Limiting binding or a separate Durable Object keyed by the salted identity digest.
+
 ## CSP note
 
 Next App Router emits inline bootstrap/metadata scripts, so current production CSP retains `'unsafe-inline'` for script/style compatibility. It excludes wildcards and `unsafe-eval`; Turnstile is the only third-party script/frame/connect origin. Moving to nonce-based CSP would require request-scoped rendering and should be tested in report-only mode on staging before enforcement.

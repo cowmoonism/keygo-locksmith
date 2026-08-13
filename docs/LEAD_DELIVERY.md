@@ -37,4 +37,6 @@ The processing lease permits recovery after a crashed Worker. Exactly-once deliv
 
 The endpoint does not put lead values in URLs, cookies, analytics, browser storage, Turnstile metadata, Durable Object state, or logs. The IP is used transiently for Turnstile `remoteip` and a salted KV digest. Safe operational notification logs contain only lead ID, channel, failure category, latency, and HTTP status category.
 
+KV rate limiting is a best-effort abuse signal, not an atomic counter. Concurrent KV reads can observe the same value. Turnstile and the submission coordinator remain the duplicate-delivery controls; use a Cloudflare-native rate limiter or a separate salted-identity Durable Object if the owner later requires an exact request ceiling.
+
 All API responses use `Cache-Control: no-store`. Customer input is preserved in the browser after failure and reset only after confirmed primary delivery.
