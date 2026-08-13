@@ -7,10 +7,11 @@ interface LegalPageProps {
   readonly title: string;
   readonly description: string;
   readonly path: string;
+  readonly lastUpdated?: string;
   readonly children: ReactNode;
 }
 
-export function LegalPage({ title, description, path, children }: LegalPageProps) {
+export function LegalPage({ title, description, path, lastUpdated = "August 2, 2026", children }: LegalPageProps) {
   const breadcrumbs = [
     { name: "Home", path: "/" },
     { name: title, path },
@@ -25,7 +26,7 @@ export function LegalPage({ title, description, path, children }: LegalPageProps
           <p className="eyebrow">Legal</p>
           <h1>{title}</h1>
           <p>{description}</p>
-          <p className="last-updated">Last updated: August 2, 2026</p>
+          <p className="last-updated">Last updated: {lastUpdated}</p>
         </div>
       </section>
       <section className="legal-content">

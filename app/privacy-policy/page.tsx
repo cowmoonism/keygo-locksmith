@@ -9,7 +9,7 @@ export const metadata: Metadata = createPageMetadata({ title: "Privacy Policy", 
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPage title="Privacy Policy" description={description} path="/privacy-policy">
+    <LegalPage title="Privacy Policy" description={description} path="/privacy-policy" lastUpdated="August 12, 2026">
       <p>
         This policy explains website data practices for {business.legalName}, operating as {business.name}. It does not
         replace the privacy terms of services you choose to open, such as WhatsApp.
@@ -18,7 +18,9 @@ export default function PrivacyPolicyPage() {
       <p>
         The service-request form asks for service type, name, phone number, and an optional description. Please do not
         send payment-card details, passwords, identity-document images, or other unnecessary sensitive information
-        through the message field.
+        through the message field. The request may also include the current page path, sanitized campaign parameters,
+        and the referring site hostname so KeyGo can understand which service page led to the request. It does not
+        include the referring page query string.
       </p>
       <h2>2. Security and abuse-prevention data</h2>
       <p>
@@ -36,8 +38,10 @@ export default function PrivacyPolicyPage() {
       <h2>4. Service providers</h2>
       <p>
         The website is designed to run on Cloudflare Workers. Lead details are sent server-to-server only to the
-        delivery provider configured by KeyGo, such as an approved Google Form or private webhook. The public browser is
-        not given provider credentials. Those providers process information under their own terms.
+        delivery provider configured by KeyGo, such as an approved Google Form or private webhook. After confirmed
+        delivery, an owner-approved private operations notification provider may receive the same operationally useful
+        lead fields. The public browser is not given provider credentials. Those providers process information under
+        their own terms.
       </p>
       <h2>5. Cookies, storage, and analytics</h2>
       <p>

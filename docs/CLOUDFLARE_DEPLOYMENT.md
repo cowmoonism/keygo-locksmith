@@ -6,12 +6,12 @@ No production deployment or domain attachment is authorized by this repository. 
 
 This is a hybrid Next.js Worker, not a plain static Pages site. Cloudflare Pages drag-and-drop of `index.html` would omit `/api/leads`, OpenNext routing, image optimization, security logic, and SSG cache. Without GitHub, use the files in this folder plus Wrangler as described below. No GitHub account is required.
 
-Do not upload the repository root to public static hosting. The Worker deployment publishes only `.open-next/worker.js` and `.open-next/assets`, so README files, audits, source, tests, `.env.example`, Git data, and lockfiles stay private.
+Do not upload the repository root to public static hosting. Wrangler bundles `custom-worker.ts` with the generated OpenNext handler and uploads only `.open-next/assets` as public static files, so README files, audits, source, tests, `.env.example`, Git data, and lockfiles stay private. `upload_source_maps` is explicitly `false`; the `.map` emitted only in a local `--dry-run --outdir` diagnostic is not uploaded.
 
 ## Prerequisites
 
 - Node.js 20.9+ (Node 24 recommended) and npm.
-- A Cloudflare account with Workers, KV, and Turnstile access.
+- A Cloudflare account with Workers, KV, SQLite-backed Durable Objects, and Turnstile access.
 - A staging Turnstile widget restricted to `keygo-locksmith-staging.workers.dev`.
 - A verified Google Forms destination or HTTPS webhook for lead delivery.
 
@@ -58,7 +58,7 @@ npx wrangler secret put TURNSTILE_SECRET_KEY --env staging
 npx wrangler secret put RATE_LIMIT_SALT --env staging
 ```
 
-Use a long random value for `RATE_LIMIT_SALT`. Turnstile tokens expire and are single-use; the endpoint also uses an idempotency UUID and a hashed delivered-submission marker.
+Use a long random value for `RATE_LIMIT_SALT`. Turnstile tokens expire and are single-use. The submission UUID is coordinated by the environment-specific `LEAD_SUBMISSIONS` Durable Object already declared in `wrangler.jsonc`; no Durable Object ID needs to be pasted into the file.
 
 ## 3. Configure lead delivery
 
@@ -72,9 +72,10 @@ npx wrangler secret put GOOGLE_FORM_SERVICE_ENTRY --env staging
 npx wrangler secret put GOOGLE_FORM_NAME_ENTRY --env staging
 npx wrangler secret put GOOGLE_FORM_PHONE_ENTRY --env staging
 npx wrangler secret put GOOGLE_FORM_MESSAGE_ENTRY --env staging
+npx wrangler secret put GOOGLE_FORM_SUBMISSION_ID_ENTRY --env staging
 ```
 
-Set `LEAD_PROVIDER` to `google_forms`. The adapter posts from the Worker and treats only a confirmed successful upstream response as success.
+The submission-ID field is optional but recommended for investigation. Set `LEAD_PROVIDER` to `google_forms`. The adapter posts from the Worker and treats only a confirmed successful upstream response as success. Google Forms does not document idempotent insertion, so it is not the recommended provider when hard duplicate control is required.
 
 Private HTTPS webhook:
 
@@ -83,9 +84,21 @@ npx wrangler secret put LEAD_WEBHOOK_URL --env staging
 npx wrangler secret put LEAD_WEBHOOK_TOKEN --env staging
 ```
 
-Set `LEAD_PROVIDER` to `webhook`. The URL must be HTTPS. Never expose the token as `NEXT_PUBLIC_*`.
+Set `LEAD_PROVIDER` to `webhook`. The URL must be HTTPS and the destination should enforce the `Idempotency-Key` header. Never expose the token as `NEXT_PUBLIC_*`.
 
-## 4. Build and test the Cloudflare runtime locally
+## 4. Configure optional Telegram notifications
+
+Telegram remains secondary to the provider above. Use a staging-only bot or private topic first:
+
+```powershell
+npx wrangler secret put TELEGRAM_BOT_TOKEN --env staging
+npx wrangler secret put TELEGRAM_CHAT_ID --env staging
+npx wrangler secret put TELEGRAM_MESSAGE_THREAD_ID --env staging
+```
+
+The topic secret is optional. Enter values only at Wrangler's interactive prompt. After verification, change only `env.staging.vars.TELEGRAM_NOTIFICATIONS_ENABLED` to `true`. Keep production `false` until separate production credentials and destination are approved. See `docs/TELEGRAM_NOTIFICATIONS.md`.
+
+## 5. Build and test the Cloudflare runtime locally
 
 PowerShell:
 
@@ -95,6 +108,7 @@ $env:NEXT_PUBLIC_SITE_URL = "https://keygo-locksmith-staging.workers.dev"
 $env:NEXT_PUBLIC_TURNSTILE_SITE_KEY = "<real-staging-site-key>"
 npm run validate
 npm run build:cloudflare
+npx wrangler deploy --dry-run --env staging
 npm run preview:worker
 ```
 
@@ -108,9 +122,9 @@ npm run test:e2e
 
 Expected: published routes return 200, draft cities return 404, `robots.txt` disallows all staging crawling, and responses include `X-Robots-Tag: noindex, nofollow`.
 
-OpenNext prints a Windows warning. The build and workerd preview have been verified on this Windows workspace; use WSL or the Ubuntu CI job as the release gate if Windows preview behaves unpredictably.
+Next's local adapter warns that an internal Durable Object is unavailable during `next build`; the actual OpenNext custom-worker bundle is the deployment artifact. The required `wrangler deploy --dry-run --env staging` gate must list `LEAD_SUBMISSIONS (LeadSubmissionCoordinator)`. OpenNext also prints a general Windows warning; use WSL or Ubuntu CI as the release gate if Windows preview behaves unpredictably.
 
-## 5. Deploy staging from local files (no GitHub)
+## 6. Deploy staging from local files (no GitHub)
 
 With the same public build variables still set:
 
@@ -125,15 +139,18 @@ This creates/updates only `keygo-locksmith-staging`; it does not attach the prod
 - correct phone `(206) 746-8980` and WhatsApp `(206) 746-8990`;
 - canonical URLs still point to the production apex while staging stays `noindex`;
 - a valid test lead reaches the approved staging destination exactly once;
+- an enabled staging Telegram channel receives the same stable lead ID, and a notification retry does not create a second primary record;
 - invalid/reused Turnstile, provider failure, and missing configuration show an accessible error, never success.
 
 ## GitHub/Cloudflare Builds option
 
 If repository access is restored, use `.github/workflows/ci.yml` for review gates and the manual `deploy-staging.yml` workflow. For Cloudflare Git integration use Node 24, root directory `/`, install `npm ci`, build `npm run build:cloudflare`, and deploy `npx opennextjs-cloudflare deploy --env staging`. Add the public Turnstile site key as a build environment variable and server secrets as Worker secrets. Do not auto-deploy production from pull requests.
 
+Protect `main` in GitHub: require pull requests and at least one approval, require conversation resolution, require the CI validation and CodeQL checks, require the branch to be current before merge, block force pushes/deletion, and restrict bypass rights. Configure GitHub `staging` and `production` environments separately; production should require an owner reviewer and must not be available to pull-request jobs.
+
 ## Production cutover (only after written approval)
 
-1. Create separate production KV and Turnstile resources and configure provider secrets under `--env production`.
+1. Create separate production KV and Turnstile resources and configure provider and, if approved, separate Telegram secrets under `--env production`.
 2. Build with `NEXT_PUBLIC_SITE_ENV=production`, `NEXT_PUBLIC_SITE_URL=https://keygolocksmith.com`, and the production Turnstile site key.
 3. Deploy the production Worker without a domain first and run smoke tests.
 4. Cloudflare dashboard > Worker > Settings > Domains & Routes > Add > Custom Domain > `keygolocksmith.com`.
@@ -150,6 +167,7 @@ Do not add production routes to `wrangler.jsonc` during staging review.
 - `/images/*` and `/works/*`: 30 days plus stale-while-revalidate.
 - HTML/RSC: controlled by Next/OpenNext; no handcrafted long browser TTL.
 - `/api/leads`: always `Cache-Control: no-store`.
+- Durable Object state: only a SHA-256 fingerprint and processing/delivery/notification state; no lead PII.
 - SSG cache: read-only Workers Static Assets; no R2/D1/queue because there is no ISR.
 
 ## Rollback

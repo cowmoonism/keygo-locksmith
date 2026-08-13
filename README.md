@@ -4,7 +4,7 @@ Maintainer: `cowmoonism <cowmoonism@gmail.com>`
 
 Repository: `https://github.com/cowmoonism/keygo-locksmith`
 
-Production-ready migration of the KeyGo static website to Next.js App Router, strict TypeScript, and Cloudflare Workers through OpenNext. The approved green/white layout and conversion hierarchy are preserved; public business facts are centralized in `content/business.ts`.
+Release-candidate migration of the KeyGo static website to Next.js App Router, strict TypeScript, and Cloudflare Workers through OpenNext. The approved green/white layout and conversion hierarchy are preserved; public business facts are centralized in `content/business.ts`. It is not classified as production-ready until real staging, Turnstile, and controlled lead-delivery checks pass.
 
 The live domain is `https://keygolocksmith.com`, but this repository does not attach or deploy that production domain automatically.
 
@@ -13,7 +13,8 @@ The live domain is `https://keygolocksmith.com`, but this repository does not at
 - Next.js 16 App Router with React Server Components by default.
 - Static generation for marketing, legal, 16 service, and 7 published city-detail pages.
 - One Node.js route handler for `POST /api/leads`.
-- OpenNext Cloudflare Workers bundle with Workers Static Assets SSG cache.
+- OpenNext Cloudflare Workers bundle with Workers Static Assets SSG cache and a custom Worker entry point.
+- A SQLite-backed Durable Object coordinates each submission ID; KV is used only for salted rate limiting.
 - Vitest, Playwright, axe, visual regression, and lab performance budgets.
 - Exact package versions and `package-lock.json`.
 
@@ -71,7 +72,9 @@ Do not add a city page, review, staff identity, response guarantee, address, coo
 
 ## Lead form
 
-The browser sends JSON only to `/api/leads`. The server applies strict Zod validation, origin and size checks, honeypot/timing checks, hashed KV rate limits, Turnstile Siteverify with action/hostname validation, submission deduplication, provider timeouts, and confirmed delivery semantics. No lead PII is written to browser storage or application logs.
+The browser sends JSON only to `/api/leads`. The server applies strict Zod validation, explicit origin and size checks, honeypot/timing checks, hashed KV rate limits, Turnstile Siteverify with action/hostname validation, Durable Object coordination, provider timeouts, and confirmed delivery semantics. A stable idempotency key is sent to webhook providers.
+
+Telegram is an optional server-only notification after the primary destination accepts the lead. Telegram failure never reverses confirmed primary delivery, and its retry state does not redeliver the primary lead. Lead PII is not written to browser storage or application logs. See `docs/LEAD_DELIVERY.md` and `docs/TELEGRAM_NOTIFICATIONS.md`.
 
 Required deployment configuration is listed in `.env.example` and `docs/CLOUDFLARE_DEPLOYMENT.md`. Production remains fail-closed when KV, Turnstile, or provider configuration is absent.
 
@@ -81,8 +84,10 @@ Start with:
 
 - `docs/ARCHITECTURE.md`
 - `docs/CLOUDFLARE_DEPLOYMENT.md` (includes a no-GitHub, files-only workflow)
+- `docs/LEAD_DELIVERY.md`
+- `docs/TELEGRAM_NOTIFICATIONS.md`
 - `docs/MIGRATION_AUDIT.md`
 - `docs/FINAL_VALIDATION.md`
 - `docs/OWNER_DECISIONS_REQUIRED.md`
 
-These documents, source files, tests, environment templates, Git metadata, and lockfiles are not served by the Worker because only `.open-next/worker.js` and `.open-next/assets` are deployed.
+These documents, source files, tests, environment templates, Git metadata, and lockfiles are not served as public assets because Wrangler bundles `custom-worker.ts` and uploads only `.open-next/assets` as static files.
