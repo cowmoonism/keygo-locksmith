@@ -84,6 +84,10 @@ test.describe("interaction", () => {
       ignoreCase: true,
     });
     await expect(page.locator(".form-status.success")).toHaveCount(0);
+    await expect(page.locator("#lead-service")).toHaveValue("home");
+    await expect(page.locator("#lead-name")).toHaveValue("Jane Smith");
+    await expect(page.locator("#lead-phone")).toHaveValue("+1 206 555 0123");
+    await expect(page.locator("#lead-message")).toHaveValue("Locked out");
   });
 
   test("pending state prevents duplicate browser submissions", async ({ page }) => {
@@ -102,10 +106,15 @@ test.describe("interaction", () => {
     await page.selectOption("#lead-service", "home");
     await page.fill("#lead-name", "Jane Smith");
     await page.fill("#lead-phone", "+1 206 555 0123");
+    await page.fill("#lead-message", "Locked out");
     await expect(page.getByTestId("turnstile-ready")).toBeVisible();
     const submit = page.getByRole("button", { name: "Request service" });
     await submit.dblclick();
     await expect(page.locator(".form-status.success")).toContainText("delivered", { ignoreCase: true });
     expect(requests).toBe(1);
+    await expect(page.locator("#lead-service")).toHaveValue("");
+    await expect(page.locator("#lead-name")).toHaveValue("");
+    await expect(page.locator("#lead-phone")).toHaveValue("");
+    await expect(page.locator("#lead-message")).toHaveValue("");
   });
 });
