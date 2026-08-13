@@ -2,11 +2,16 @@ import { expect, test } from "@playwright/test";
 import { cities, draftCities, publishedCities } from "../../content/cities";
 import { primaryNavigation } from "../../content/navigation";
 import { services } from "../../content/services";
+import { mockTurnstile } from "./helpers";
 
 const sectionOrder = ["", "services", "about", "coverage", "process", "automotive", "cases", "pricing", "contact"];
 const responsiveWidths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
 
 test.describe("production homepage parity", () => {
+  test.beforeEach(async ({ page }) => {
+    await mockTurnstile(page);
+  });
+
   test("keeps the legacy section, navigation, CTA, city, and service-link structure", async ({ page }) => {
     await page.goto("/");
 
@@ -110,6 +115,12 @@ test.describe("production homepage parity", () => {
       });
       expect.soft(layout.scrollWidth, `${width}px scroll width`).toBeLessThanOrEqual(layout.clientWidth);
       expect.soft(layout.overflowElements, `${width}px overflow elements`).toEqual([]);
+      await expect.soft(page.getByTestId("turnstile-ready"), `${width}px Turnstile`).toBeVisible();
+      if (width === 320) {
+        await expect
+          .soft(page.getByTestId("turnstile-ready"), "320px compact Turnstile")
+          .toHaveAttribute("data-size", "compact");
+      }
       await expect.soft(page.locator(".header"), `${width}px header`).toBeVisible();
       await expect.soft(page.locator(".home-page .hero"), `${width}px hero`).toBeVisible();
       await expect.soft(page.locator("#services"), `${width}px services`).toBeAttached();

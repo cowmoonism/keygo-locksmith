@@ -10,7 +10,7 @@ interface TurnstileApi {
       sitekey: string;
       action: string;
       theme: "light";
-      size: "flexible";
+      size: "compact" | "flexible";
       callback(token: string): void;
       "expired-callback"(): void;
       "error-callback"(): void;
@@ -45,11 +45,12 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
 
   const renderWidget = useCallback(() => {
     if (!siteKey || widgetIdRef.current || !containerRef.current || !window.turnstile) return;
+    const size = containerRef.current.clientWidth < 300 ? "compact" : "flexible";
     widgetIdRef.current = window.turnstile.render(containerRef.current, {
       sitekey: siteKey,
       action: "keygo_lead",
       theme: "light",
-      size: "flexible",
+      size,
       callback: onToken,
       "expired-callback": () => onToken(""),
       "error-callback": () => {

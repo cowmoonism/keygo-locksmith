@@ -17,6 +17,7 @@ cloudflare-env.d.ts
 playwright-report/
 test-results/
 coverage/
+.artifacts/
 
 # Environment files (the example is intentionally tracked)
 .env

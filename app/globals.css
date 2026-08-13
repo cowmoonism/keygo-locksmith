@@ -500,11 +500,16 @@ a.city-tag:hover {
 
 .turnstile-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
+  width: 100%;
   min-width: 0;
+  max-width: 100%;
 }
 
 .turnstile-field > div:first-of-type {
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
 }
 
