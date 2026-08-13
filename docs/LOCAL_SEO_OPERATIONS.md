@@ -38,3 +38,5 @@ Repository work establishes crawlable, consistent technical and content foundati
 ## Content expansion gate
 
 Before publishing a draft city page, collect unique owner-verified service guidance, real local job evidence/photo permission where available, meaningful nearby links, and useful FAQs. Never publish dozens of city-name substitutions or service-by-city combinations.
+
+Use the machine-readable brief for that city and follow the tested one-city workflow in `docs/LOCAL_SEO_CONTENT_STRATEGY.md`. Current page-by-page audit status and missing facts are recorded in `docs/CITY_CONTENT_READINESS.md`.

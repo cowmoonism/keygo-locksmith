@@ -12,7 +12,7 @@ Do not upload the repository root to public static hosting. Wrangler bundles `cu
 
 - Node.js 20.9+ (Node 24 recommended) and npm.
 - A Cloudflare account with Workers, KV, SQLite-backed Durable Objects, and Turnstile access.
-- A staging Turnstile widget restricted to `keygo-locksmith-staging.workers.dev`.
+- A staging Turnstile widget named `KeyGo Locksmith Staging Leads`, restricted to `keygo-locksmith-staging.workers.dev`.
 - A verified Google Forms destination or HTTPS webhook for lead delivery.
 
 From the extracted project folder:
@@ -25,15 +25,25 @@ npx wrangler whoami
 
 `wrangler login` opens Cloudflare authorization in the browser. Do not paste API tokens into chat, files, or source control.
 
+On 2026-08-12, `npx wrangler whoami` reported `You are not authenticated`. The one manual prerequisite for this workstation is therefore:
+
+```powershell
+npx wrangler login
+```
+
+Until that succeeds, the account, secret names, KV namespace, deployed Durable Object namespace, Turnstile widget, and public staging URL cannot be inspected or changed. No temporary preview account is an acceptable substitute for the business staging environment.
+
 ## 1. Create the staging abuse-prevention KV binding
 
-Run this once:
+The staging config declares a draft `RATE_LIMIT` binding with no ID. Wrangler 4.122 can automatically provision this staging resource on the first authenticated deploy and write the real ID back to the config. Review that diff before committing. To create it explicitly instead, run once:
 
 ```powershell
 npx wrangler kv namespace create keygo-lead-guard-staging --binding RATE_LIMIT --env staging --update-config
 ```
 
 Review the resulting `env.staging.kv_namespaces` entry in `wrangler.jsonc`. It must bind the generated namespace ID as `RATE_LIMIT`. KV IDs are account identifiers, not secrets, but they must be the real IDs returned by Cloudflare; never invent them.
+
+Cloudflare documents both per-environment KV isolation and draft-binding provisioning in [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/) and [KV environments](https://developers.cloudflare.com/kv/reference/environments/).
 
 Create a separate namespace for production only when production is approved:
 
@@ -46,10 +56,14 @@ npx wrangler kv namespace create keygo-lead-guard-production --binding RATE_LIMI
 Cloudflare dashboard: Turnstile > Add widget.
 
 - Use a separate widget for staging and production.
+- Exact staging widget name: `KeyGo Locksmith Staging Leads`.
 - Staging hostname: `keygo-locksmith-staging.workers.dev`.
 - Production hostname later: `keygolocksmith.com`.
-- Copy the site key for the build; keep the secret server-only.
+- The site key is public and must be supplied to the staging build as `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+- The widget secret is server-only and must be stored as `TURNSTILE_SECRET_KEY` for `--env staging`.
 - The code requires action `keygo_lead` and verifies the returned hostname.
+
+Cloudflare requires server-side Siteverify and documents that tokens expire after five minutes and are single-use. The test suite covers accepted, invalid, expired/reused, wrong-hostname, wrong-action, missing-token, missing-configuration, and Siteverify-outage behavior. Official references: [server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [hostname management](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/), and [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/).
 
 Set server-only staging secrets interactively:
 
@@ -62,9 +76,9 @@ Use a long random value for `RATE_LIMIT_SALT`. Turnstile tokens expire and are s
 
 ## 3. Configure lead delivery
 
-The staging `LEAD_PROVIDER` is intentionally `disabled` until a destination is approved. Choose exactly one provider and change only `env.staging.vars.LEAD_PROVIDER` in `wrangler.jsonc`.
+The repository contains the original Google Forms endpoint and four field mappings previously used by the business. They now live only in the server delivery adapter; the archived browser script can neither submit nor retain a lead. Staging is prepared with exactly one primary provider: `LEAD_PROVIDER=google_forms`. The active Next.js application posts only to `/api/leads`; the provider call occurs server-side after validation, Turnstile, rate limiting, and Durable Object coordination.
 
-Google Forms:
+The recovered identifiers are public form configuration, not authentication secrets, so staging can use them without duplicating values in Wrangler. If the owner replaces the form, override the server defaults interactively:
 
 ```powershell
 npx wrangler secret put GOOGLE_FORM_ID --env staging
@@ -72,10 +86,9 @@ npx wrangler secret put GOOGLE_FORM_SERVICE_ENTRY --env staging
 npx wrangler secret put GOOGLE_FORM_NAME_ENTRY --env staging
 npx wrangler secret put GOOGLE_FORM_PHONE_ENTRY --env staging
 npx wrangler secret put GOOGLE_FORM_MESSAGE_ENTRY --env staging
-npx wrangler secret put GOOGLE_FORM_SUBMISSION_ID_ENTRY --env staging
 ```
 
-The submission-ID field is optional but recommended for investigation. Set `LEAD_PROVIDER` to `google_forms`. The adapter posts from the Worker and treats only a confirmed successful upstream response as success. Google Forms does not document idempotent insertion, so it is not the recommended provider when hard duplicate control is required.
+The verified legacy form has no submission-ID field mapping. `GOOGLE_FORM_SUBMISSION_ID_ENTRY` remains optional and must not be invented. The adapter treats only a confirmed successful upstream HTTP response as success. Google Forms does not document idempotent insertion, so this is a pragmatic initial record destination rather than proof of hard exactly-once delivery across the external HTTP boundary. A synthetic staging test must still confirm that the live form accepts the mapping before release.
 
 Private HTTPS webhook:
 
@@ -96,7 +109,7 @@ npx wrangler secret put TELEGRAM_CHAT_ID --env staging
 npx wrangler secret put TELEGRAM_MESSAGE_THREAD_ID --env staging
 ```
 
-The topic secret is optional. Enter values only at Wrangler's interactive prompt. After verification, change only `env.staging.vars.TELEGRAM_NOTIFICATIONS_ENABLED` to `true`. Keep production `false` until separate production credentials and destination are approved. See `docs/TELEGRAM_NOTIFICATIONS.md`.
+The topic secret is optional. Enter values only at Wrangler's interactive prompt. Staging is prepared with `TELEGRAM_NOTIFICATIONS_ENABLED=true`; it will fail safely without sending if the bot and destination secrets are absent. Production remains `false`. See `docs/TELEGRAM_NOTIFICATIONS.md`.
 
 ## 5. Build and test the Cloudflare runtime locally
 
@@ -137,7 +150,7 @@ This creates/updates only `keygo-locksmith-staging`; it does not attach the prod
 - homepage, representative service, city, contact, both legal pages, 404;
 - mobile menu, keyboard Escape/focus return, reduced motion, and no horizontal overflow;
 - correct phone `(206) 746-8980` and WhatsApp `(206) 746-8990`;
-- canonical URLs still point to the production apex while staging stays `noindex`;
+- canonical URLs remain the production-apex content identifiers while staging is excluded by meta robots, `X-Robots-Tag`, and a disallow-all `robots.txt`; no staging URL is presented as indexable production content;
 - a valid test lead reaches the approved staging destination exactly once;
 - an enabled staging Telegram channel receives the same stable lead ID, and a notification retry does not create a second primary record;
 - invalid/reused Turnstile, provider failure, and missing configuration show an accessible error, never success.

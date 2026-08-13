@@ -54,4 +54,4 @@ The Durable Object serializes concurrent requests for a submission ID and retain
 
 ## Future CMS migration
 
-Typed arrays already separate content from page components. A future CMS adapter can validate records into the same `ServicePageContent` and `CityContent` shapes. Keep build-time duplicate/content-quality checks when changing the source.
+Typed arrays already separate content from page components. `CityContentQuality`, the deterministic publication gate, 12 draft editorial briefs, and the empty `LocalJob` registry prevent status-only publication and fabricated local evidence. A future CMS adapter can validate records into the same shapes, but it must preserve these duplicate/content-quality checks.

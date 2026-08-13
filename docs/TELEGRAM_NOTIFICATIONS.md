@@ -16,6 +16,8 @@ Server-only variables:
 
 No variable is prefixed with `NEXT_PUBLIC_`. Real values must never be committed. Staging and production are separate Workers and must receive separate secret entries; production must not copy unreviewed development destinations.
 
+The private staging destination has been supplied and manually tested by the owner, but its numeric value is intentionally absent from source, docs, fixtures, reports, and build configuration. It must be entered only at the interactive Wrangler secret prompt after Cloudflare authentication. The bot token is not requested or printed.
+
 ## Create and prepare a bot
 
 1. In Telegram, open the verified `@BotFather`, run `/newbot`, and store the returned token in a password manager.
@@ -36,7 +38,7 @@ npx wrangler secret put TELEGRAM_CHAT_ID --env staging
 npx wrangler secret put TELEGRAM_MESSAGE_THREAD_ID --env staging
 ```
 
-The topic command is optional. Set `env.staging.vars.TELEGRAM_NOTIFICATIONS_ENABLED` to `true` only after these values are verified. Keep production set to `false` until a separate, approved setup is performed with `--env production`.
+The topic command is optional. `env.staging.vars.TELEGRAM_NOTIFICATIONS_ENABLED` is prepared as `true`; verify both required secret names with `npx wrangler secret list --env staging` before deploying. Keep production set to `false` until a separate, approved setup is performed with `--env production`.
 
 To disable safely, set `TELEGRAM_NOTIFICATIONS_ENABLED` to `false` and redeploy that environment. The primary destination continues to receive leads.
 

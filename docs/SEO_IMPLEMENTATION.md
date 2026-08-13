@@ -14,7 +14,7 @@
 
 ## Automated checks
 
-Tests fail on duplicate typed slugs/titles/summaries, conflicting phone/hours/domain, private-address exposure, deprecated phone, thin published city data, invalid relationships, sitemap duplicates/drafts, broken indexable routes, missing H1/canonical/metadata, duplicate metadata, invalid JSON-LD, or orphan/broken internal links.
+Tests fail on duplicate typed slugs/titles/summaries, conflicting phone/hours/domain, private-address exposure, deprecated phone, status-only city publication, thin or cloned city prose, invalid service/nearby relationships, placeholders, sitemap duplicates/drafts, broken or redirected indexable routes, missing H1/canonical/metadata/breadcrumbs, duplicate metadata, invalid or fake-address JSON-LD, concealed long keyword copy, or orphan/broken internal links.
 
 The crawler checks every sitemap route and same-origin link against the production build. Technical files and draft routes are not public.
 

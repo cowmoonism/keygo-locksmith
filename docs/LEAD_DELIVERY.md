@@ -19,7 +19,7 @@ The client shows success only after step 6. If the primary provider fails, the D
 ## Provider behavior
 
 - `disabled` and missing configuration fail closed; there is no mock production provider.
-- The Google Forms adapter requires all field mappings, posts only server-to-server, and accepts only a successful upstream HTTP response. `GOOGLE_FORM_SUBMISSION_ID_ENTRY` can store the UUID for investigation, but Google Forms does not promise idempotency.
+- The Google Forms adapter posts only server-to-server and accepts only a successful upstream HTTP response. The form ID and four mappings recovered from the original website are server-only defaults; environment values can override them if the form changes. The archived browser form can neither submit nor retain lead PII. The legacy form has no verified submission-ID field; one must not be invented. Google Forms does not promise idempotency.
 - The webhook adapter requires HTTPS, uses an eight-second timeout, rejects redirects, sends `Idempotency-Key: <submission UUID>`, and accepts only a 2xx response. The approved webhook must deduplicate this header to close the external crash window.
 
 ## Duplicate and retry states

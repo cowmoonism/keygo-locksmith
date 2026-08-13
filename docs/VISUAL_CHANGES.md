@@ -14,5 +14,6 @@ Intentional differences:
 8. The form includes a Cloudflare Turnstile region and truthful accessible failure/success status.
 9. A 1200x630 social card was added; it does not alter the visible page layout.
 10. Mobile coverage tags were corrected to wrap within the viewport.
+11. The seven published city guides now show independently written introductions, request-confirmation context, and useful FAQs; component structure, cards, hero, CTA, colors, typography, navigation, and responsive composition are unchanged.
 
 Playwright protects homepage desktop/mobile, open menu, form idle/validation, service, city, privacy, terms, and 404 states. Legacy screenshots at 390/768/1440 remain in `tests/visual-baseline/legacy`; migrated snapshots live next to `tests/e2e/visual.spec.ts` after review.
