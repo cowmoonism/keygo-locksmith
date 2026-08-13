@@ -17,3 +17,9 @@ Intentional differences:
 11. The seven published city guides now show independently written introductions, request-confirmation context, and useful FAQs; component structure, cards, hero, CTA, colors, typography, navigation, and responsive composition are unchanged.
 
 Playwright protects homepage desktop/mobile, open menu, form idle/validation, service, city, privacy, terms, and 404 states. Legacy screenshots at 390/768/1440 remain in `tests/visual-baseline/legacy`; migrated snapshots live next to `tests/e2e/visual.spec.ts` after review.
+
+## Homepage production-parity restoration
+
+The subsequent homepage parity pass uses the live production homepage as the visual source of truth and removes migration-only homepage redesign elements. It restores the eight-link header, single-column hero, three compact service cards, centered trust list, two-column coverage, five process rows, three-category detailed-service composition, centered pricing, boxed contact information, and three-column footer.
+
+The exceptions above remain authoritative: inaccessible interactions, broken/unverified case cards, unsupported claims, the private apartment address, and insecure client-side form delivery were not restored. The final measured comparison and responsive evidence are documented in `docs/HOMEPAGE_VISUAL_PARITY.md`.
