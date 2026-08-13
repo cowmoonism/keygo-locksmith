@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { business } from "@/content/business";
-import { cities, publishedCities } from "@/content/cities";
-import { processSteps } from "@/content/navigation";
-import { services } from "@/content/services";
-import { vehicleBrands } from "@/content/vehicles";
-import { workCases } from "@/content/work-cases";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
-import { ServiceCard } from "@/components/ServiceCard";
+import { business } from "@/content/business";
+import { cities } from "@/content/cities";
+import { processSteps } from "@/content/navigation";
+import { serviceCategories, serviceMap, type ServiceSlug } from "@/content/services";
+import type { ServicePageContent } from "@/content/types";
+import { vehicleBrands } from "@/content/vehicles";
+import { workCases } from "@/content/work-cases";
 import { createPageMetadata, webPageSchema } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -23,62 +23,86 @@ export const metadata: Metadata = createPageMetadata({
 const categoryCards = [
   {
     title: "Automotive",
-    description:
-      "Lockouts, replacement keys, duplication, smart-key programming, immobilizer work, and ignition repair.",
-    icon: "car" as const,
-    href: "/services#automotive",
-    price: "Selected services from $79",
+    description: "Car lockouts, key replacement, programming, and ignition repair",
+    icon: "🚗",
+    href: "/services/automotive-locksmith",
+    price: "From $79",
   },
   {
     title: "Residential",
-    description: "Home lockouts, rekeying, deadbolts, and compatible smart-lock installation.",
-    icon: "home" as const,
-    href: "/services#residential",
-    price: "Selected services from $79",
+    description: "Home lockouts, rekeying, deadbolt installation, smart locks",
+    icon: "🏠",
+    href: "/services/residential-locksmith",
+    price: "From $79",
   },
   {
     title: "Commercial",
-    description: "Commercial locks, master-key planning, door hardware, and supported access-control work.",
-    icon: "building" as const,
-    href: "/services#commercial",
-    price: "Custom quote",
+    description: "Business locks, master key systems, access control",
+    icon: "🏢",
+    href: "/services/commercial-locksmith",
+    price: "Custom Quote",
   },
 ] as const;
 
 const trustPoints = [
-  { title: "Licensed", description: `Washington locksmith license ${business.license}`, icon: "shield" as const },
   {
-    title: "Clear authorization checks",
-    description: "Identity, vehicle ownership, or property authority is confirmed before restricted work.",
-    icon: "check" as const,
+    title: "Licensed & Verified",
+    description: `Washington locksmith license ${business.license}`,
   },
   {
-    title: "Non-destructive first",
-    description: "The technician starts with the least invasive appropriate method and discusses scope changes.",
-    icon: "key" as const,
-  },
-  {
-    title: "Written warranty terms",
+    title: "1-Year Warranty",
     description: `${business.warranty.workmanship}; ${business.warranty.remoteBattery}.`,
-    icon: "clock" as const,
+  },
+  {
+    title: "Security First",
+    description: "Identity, vehicle ownership, or property authority is confirmed before restricted work.",
+  },
+  {
+    title: "Non-Destructive First",
+    description: "The technician starts with the least invasive appropriate method and discusses scope changes.",
   },
 ] as const;
 
+const homepagePricing = [
+  { slug: "car-lockout", label: "Lockout (car or home)" },
+  { slug: "lock-rekeying", label: "Rekey" },
+  { slug: "car-key-duplication", label: "Car key duplicate" },
+  { slug: "smart-key-programming", label: "Smart / proximity key" },
+  { slug: "all-keys-lost", label: "All car keys lost" },
+  { slug: "ignition-repair", label: "Ignition repair" },
+] as const satisfies readonly { readonly slug: ServiceSlug; readonly label: string }[];
+
+const residentialPricing = [
+  { slug: "home-lockout", label: "House lockout" },
+  { slug: "lock-rekeying", label: "Rekey" },
+] as const satisfies readonly { readonly slug: ServiceSlug; readonly label: string }[];
+
+function ServiceLinkList({ services }: { readonly services: readonly ServicePageContent[] }) {
+  return (
+    <ul className="service-list">
+      {services.map((service) => (
+        <li key={service.slug}>
+          <Link href={`/services/${service.slug}`}>{service.shortTitle}</Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function HomePage() {
   return (
-    <>
+    <div className="home-page">
       <section className="hero">
-        <div className="hero-container hero-grid">
+        <div className="hero-container">
           <div className="hero-content">
-            <p className="eyebrow">Mobile locksmith service</p>
             <h1 className="hero-title">
               Expert Locksmith Services
               <br />
               When You Need Them Most
             </h1>
             <p className="hero-description">
-              Professional help for vehicle, home, and business lock-and-key problems across the confirmed Puget Sound
-              service area.
+              Professional mobile locksmith solutions for vehicles, homes, and businesses throughout Seattle and
+              surrounding areas. Fast, reliable, and professional.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary" href={business.phone.href}>
@@ -91,197 +115,229 @@ export default function HomePage() {
               </a>
             </div>
             <div className="hero-badges" aria-label="Service details">
-              <span>
-                <Icon name="clock" />
-                {business.hours.compactDisplay}
-              </span>
-              <span>
-                <Icon name="map" />
-                Mobile service
-              </span>
-              <span>
-                <Icon name="shield" />
-                {business.warranty.workmanship}
-              </span>
-            </div>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="hero-art-ring">
-              <Image src="/images/key.webp" width={240} height={260} priority alt="" />
+              <div className="badge">
+                <span className="badge-icon" aria-hidden="true">
+                  ⚡
+                </span>
+                <span>8 AM - 12 AM Daily</span>
+              </div>
+              <div className="badge">
+                <span className="badge-icon" aria-hidden="true">
+                  🚗
+                </span>
+                <span>30-45 Min Response</span>
+              </div>
+              <div className="badge">
+                <span className="badge-icon" aria-hidden="true">
+                  🛡️
+                </span>
+                <span>1-Year Warranty</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="services-overview section-pad" aria-labelledby="services-heading">
+      <section id="services" className="quick-services" aria-labelledby="services-heading">
         <div className="container">
-          <p className="eyebrow">What we do</p>
           <h2 id="services-heading" className="section-heading">
-            Our Services
+            <Link href="/services">Our Services</Link>
           </h2>
-          <p className="section-description">
-            Start with the service category, then review the exact process, preparation, and owner-provided price floor.
-          </p>
-          <div className="services-grid category-grid">
+          <div className="services-grid">
             {categoryCards.map((card) => (
-              <article className="service-card category-card" key={card.title}>
-                <div className="service-icon">
-                  <Icon name={card.icon} />
-                </div>
+              <Link className="service-box" href={card.href} key={card.title}>
+                <span className="service-box-icon" aria-hidden="true">
+                  {card.icon}
+                </span>
                 <h3>{card.title}</h3>
                 <p>{card.description}</p>
                 <strong className="service-price">{card.price}</strong>
-                <Link className="text-link" href={card.href}>
-                  Explore {card.title.toLowerCase()} services <Icon name="arrow" />
-                </Link>
-              </article>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="about-section section-pad" aria-labelledby="why-heading">
-        <div className="container about-grid">
-          <div>
-            <p className="eyebrow">Service standards</p>
-            <h2 id="why-heading" className="section-heading text-left">
-              Why Choose KeyGo
-            </h2>
-            <p className="section-description text-left">
-              Practical safeguards matter when someone is opening a vehicle, home, or business. These standards come
-              from the existing KeyGo service policy.
-            </p>
-            <Link className="text-link" href="/about">
-              Read about the business <Icon name="arrow" />
-            </Link>
-          </div>
-          <div className="features-grid">
-            {trustPoints.map((point) => (
-              <article className="feature-item" key={point.title}>
-                <div className="check-icon">
-                  <Icon name={point.icon} />
-                </div>
-                <div>
-                  <h3>{point.title}</h3>
-                  <p>{point.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="coverage-section section-pad" aria-labelledby="coverage-heading">
-        <div className="container coverage-grid">
-          <div className="coverage-info">
-            <p className="eyebrow">Confirmed coverage</p>
-            <h2 id="coverage-heading" className="section-heading text-left">
-              Service across 19 Puget Sound cities
-            </h2>
-            <p>
-              KeyGo is a mobile service. No public storefront is represented. Call with the exact location so coverage
-              and an arrival estimate can be confirmed before dispatch.
-            </p>
-            <div className="response-info">
-              <div className="response-item">
-                <strong>Metro estimate</strong>
-                <span>{business.responseEstimate.metro}</span>
-              </div>
-              <div className="response-item">
-                <strong>Suburban estimate</strong>
-                <span>{business.responseEstimate.suburbs}</span>
-              </div>
-            </div>
-            <p className="fine-print">{business.responseEstimate.disclaimer}</p>
-            <Link className="btn btn-outline" href="/service-areas">
-              View every service area
-            </Link>
-          </div>
-          <div className="cities-list">
-            <h3>Published local guides</h3>
-            <div className="city-tags">
-              {publishedCities.map((city) => (
-                <Link className="city-tag" key={city.slug} href={`/service-areas/${city.slug}`}>
-                  {city.name}
-                </Link>
-              ))}
-            </div>
-            <p className="coverage-count">
-              Coverage also includes {cities.length - publishedCities.length} confirmed cities whose detail pages remain
-              unpublished until more useful local information is available.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="process-section section-pad" aria-labelledby="process-heading">
+      <section id="about" className="about-section" aria-labelledby="why-heading">
         <div className="container">
-          <p className="eyebrow">Straightforward from the start</p>
-          <h2 id="process-heading" className="section-heading">
-            How It Works
+          <div className="about-grid">
+            <div className="about-content">
+              <h2 id="why-heading" className="section-heading">
+                <Link href="/about">Why Choose KeyGo</Link>
+              </h2>
+              <p className="about-intro">
+                KeyGo combines clear authorization checks, verified business licensing, and careful service methods for
+                vehicle, home, and business lock-and-key work.
+              </p>
+              <div className="features-list">
+                {trustPoints.map((point) => (
+                  <article className="feature" key={point.title}>
+                    <div className="feature-check" aria-hidden="true">
+                      ✓
+                    </div>
+                    <div>
+                      <h3>{point.title}</h3>
+                      <p>{point.description}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="coverage" className="coverage-section" aria-labelledby="coverage-heading">
+        <div className="container">
+          <h2 id="coverage-heading" className="section-heading">
+            <Link href="/service-areas">Service Coverage</Link>
           </h2>
+          <p className="section-description">We serve Seattle and surrounding areas with mobile locksmith service.</p>
+          <div className="coverage-grid">
+            <div className="coverage-card">
+              <div className="coverage-badge">8 AM - 12 AM Daily</div>
+              <p>Our mobile units travel throughout the metro area. We come directly to your location.</p>
+              <div className="response-info">
+                <div className="response-item">
+                  <strong>Metro Area</strong>
+                  <span>{business.responseEstimate.metro} average</span>
+                </div>
+                <div className="response-item">
+                  <strong>Suburbs</strong>
+                  <span>{business.responseEstimate.suburbs} average</span>
+                </div>
+              </div>
+            </div>
+            <div className="coverage-cities">
+              <h3>Areas We Serve</h3>
+              <div className="cities-tags">
+                {cities.map((city) =>
+                  city.status === "published" ? (
+                    <Link className="city-tag" href={`/service-areas/${city.slug}`} key={city.slug}>
+                      {city.name}
+                    </Link>
+                  ) : (
+                    <span className="city-tag" key={city.slug}>
+                      {city.name}
+                    </span>
+                  ),
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="process" className="process-section" aria-labelledby="process-heading">
+        <div className="container">
+          <h2 id="process-heading" className="section-heading">
+            <Link href="/how-it-works">How It Works</Link>
+          </h2>
+          <p className="section-description">Simple, transparent process from your call to completion.</p>
           <div className="process-steps">
             {processSteps.map((step, index) => (
-              <article className="process-step" key={step.title}>
+              <article className="step" key={step.title}>
                 <div className="step-number">{index + 1}</div>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
+                <div className="step-content">
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </div>
               </article>
             ))}
           </div>
-          <div className="section-link">
-            <Link className="text-link" href="/how-it-works">
-              See authorization and service details <Icon name="arrow" />
-            </Link>
-          </div>
         </div>
       </section>
 
-      <section className="detailed-services-section section-pad" aria-labelledby="detailed-heading">
+      <section id="automotive" className="detailed-services" aria-labelledby="detailed-heading">
         <div className="container">
-          <p className="eyebrow">Detailed service pages</p>
           <h2 id="detailed-heading" className="section-heading">
-            Choose the exact service
+            Detailed Services
           </h2>
-          <div className="services-grid compact-service-grid">
-            {services.map((service) => (
-              <ServiceCard key={service.slug} service={service} />
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section className="brands-section section-pad" aria-labelledby="brands-heading">
-        <div className="container">
-          <p className="eyebrow">Vehicle coverage examples</p>
-          <h2 id="brands-heading" className="section-heading">
-            Popular Brands We Service
-          </h2>
-          <p className="section-description">
-            These are examples from the existing service list, not an exhaustive compatibility guarantee. Most service
-            is for 2005 and newer models; call with the exact year, make, and model.
-          </p>
-          <div className="brand-logos-row">
-            {vehicleBrands.map((brand) => (
-              <div className="brand-logo-wrapper" key={brand.name}>
-                <Image className="brand-logo-img" src={brand.logo} width={80} height={50} alt="" />
-                <span className="brand-name">{brand.name}</span>
+          <article className="automotive-card-full">
+            <h3>
+              <Link href="/services/automotive-locksmith">Automotive Services</Link>
+            </h3>
+            <div className="automotive-content-grid">
+              <div className="automotive-column">
+                <h4>What We Do</h4>
+                <ServiceLinkList services={serviceCategories.automotive} />
               </div>
-            ))}
+              <div className="automotive-column">
+                <h4>Pricing</h4>
+                <div className="service-pricing">
+                  {homepagePricing.slice(2).map((item) => (
+                    <div className="price-row" key={item.slug}>
+                      <Link href={`/services/${item.slug}`}>{item.label}</Link>
+                      <strong>{serviceMap.get(item.slug)?.pricing[0]?.value}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="automotive-column">
+                <h4>Popular Brands We Service</h4>
+                <div className="brands-grid">
+                  {[vehicleBrands.slice(0, 6), vehicleBrands.slice(6)].map((brands, index) => (
+                    <div className="brand-category" key={index === 0 ? "european" : "american-asian"}>
+                      <h5>{index === 0 ? "European" : "American & Asian"}</h5>
+                      <div className="brand-logos-row">
+                        {brands.map((brand) => (
+                          <div className="brand-logo-wrapper" key={brand.name}>
+                            <Image className="brand-logo-img" src={brand.logo} width={50} height={50} alt="" />
+                            <span className="brand-name">{brand.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="brands-note">
+                  Most service is for 2005 and newer models. Call with the exact year, make, and model to confirm
+                  coverage.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <div className="service-details">
+            <article className="service-detail-card">
+              <h3>
+                <Link href="/services/residential-locksmith">Residential Services</Link>
+              </h3>
+              <ServiceLinkList services={serviceCategories.residential} />
+              <div className="service-pricing">
+                {residentialPricing.map((item) => (
+                  <div className="price-row" key={item.slug}>
+                    <Link href={`/services/${item.slug}`}>{item.label}</Link>
+                    <strong>{serviceMap.get(item.slug)?.pricing[0]?.value}</strong>
+                  </div>
+                ))}
+              </div>
+              <p className="service-note">Photo ID and property authorization are required for restricted work.</p>
+            </article>
+            <article className="service-detail-card">
+              <h3>
+                <Link href="/services/commercial-locksmith">Commercial Services</Link>
+              </h3>
+              <ServiceLinkList services={serviceCategories.commercial} />
+              <div className="service-pricing">
+                <div className="price-row">
+                  <span>Commercial services</span>
+                  <strong>Custom quote</strong>
+                </div>
+              </div>
+              <p className="service-note">The authorized work scope is confirmed before service begins.</p>
+            </article>
           </div>
         </div>
       </section>
 
-      <section className="cases-section section-pad" aria-labelledby="cases-heading">
+      <section id="cases" className="cases-section" aria-labelledby="cases-heading">
         <div className="container">
-          <p className="eyebrow">Owner-provided project records</p>
           <h2 id="cases-heading" className="section-heading">
             Our Work
           </h2>
-          <p className="section-description">
-            Only examples with a local owner-provided photograph are shown. Broken placeholder cards from the legacy
-            site were removed.
-          </p>
+          <p className="section-description">Recent locksmith work documented with original project photos.</p>
           <div className="cases-grid">
             {workCases.map((workCase) => (
               <article className="case-card" key={workCase.title}>
@@ -311,87 +367,72 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="pricing-section section-pad" aria-labelledby="pricing-heading">
-        <div className="container pricing-layout">
-          <div>
-            <p className="eyebrow">Owner-provided starting prices</p>
-            <h2 id="pricing-heading" className="section-heading text-left">
-              Transparent Pricing
-            </h2>
-            <p>
-              Final price depends on the exact hardware, vehicle, parts, location, and work scope. The technician
-              confirms the price before work begins.
-            </p>
-          </div>
+      <section id="pricing" className="pricing-section" aria-labelledby="pricing-heading">
+        <div className="container">
+          <h2 id="pricing-heading" className="section-heading">
+            Transparent Pricing
+          </h2>
+          <p className="section-description">No hidden fees. Get an upfront estimate before any work begins.</p>
           <div className="pricing-table">
-            {services
-              .filter((service) => service.pricing[0]?.value.startsWith("from"))
-              .map((service) => (
-                <div className="pricing-row" key={service.slug}>
-                  <Link href={`/services/${service.slug}`}>{service.pricing[0]?.label}</Link>
-                  <strong>{service.pricing[0]?.value}</strong>
-                </div>
-              ))}
+            {homepagePricing.map((item) => (
+              <div className="pricing-row" key={item.slug}>
+                <Link href={`/services/${item.slug}`}>{item.label}</Link>
+                <strong>{serviceMap.get(item.slug)?.pricing[0]?.value}</strong>
+              </div>
+            ))}
           </div>
+          <p className="pricing-note">*Final price is confirmed before work begins.</p>
         </div>
       </section>
 
-      <section className="contact-section section-pad" aria-labelledby="contact-heading">
-        <div className="container contact-grid">
-          <div className="contact-form-wrapper">
-            <p className="eyebrow">Secure request form</p>
-            <h2 id="contact-heading" className="section-heading text-left">
-              Get in Touch
-            </h2>
-            <p className="section-description text-left">
-              The form sends information to KeyGo through the server. A success message appears only after the delivery
-              provider confirms receipt.
-            </p>
-            <LeadForm />
+      <section id="contact" className="contact-section" aria-labelledby="contact-heading">
+        <div className="container">
+          <div className="contact-grid">
+            <div className="contact-form-wrapper">
+              <h2 id="contact-heading" className="section-heading">
+                <Link href="/contact">Get in Touch</Link>
+              </h2>
+              <p className="section-description">Fill out the form below and we&apos;ll get back to you quickly.</p>
+              <LeadForm />
+            </div>
+            <aside className="contact-info-wrapper" aria-labelledby="contact-info-heading">
+              <div className="contact-info-card">
+                <h3 id="contact-info-heading">Contact Information</h3>
+                <div className="info-item">
+                  <Icon name="phone" className="info-icon" />
+                  <div>
+                    <strong>Phone</strong>
+                    <p>
+                      <a href={business.phone.href}>{business.phone.display}</a>
+                    </p>
+                  </div>
+                </div>
+                <div className="info-item">
+                  <Icon name="mail" className="info-icon" />
+                  <div>
+                    <strong>Email</strong>
+                    <p>
+                      <a href={`mailto:${business.email}`}>{business.email}</a>
+                    </p>
+                  </div>
+                </div>
+                <div className="info-item">
+                  <Icon name="clock" className="info-icon" />
+                  <div>
+                    <strong>Hours</strong>
+                    <p>{business.hours.display}</p>
+                  </div>
+                </div>
+                <a className="btn btn-primary contact-cta" href={business.phone.href}>
+                  <Icon name="phone" className="icon-sm" />
+                  Call Now: {business.phone.display}
+                </a>
+              </div>
+            </aside>
           </div>
-          <aside className="contact-info" aria-labelledby="contact-info-heading">
-            <h2 id="contact-info-heading">Contact information</h2>
-            <div className="contact-item">
-              <Icon name="phone" />
-              <div>
-                <strong>Phone</strong>
-                <p>
-                  <a href={business.phone.href}>{business.phone.display}</a>
-                </p>
-              </div>
-            </div>
-            <div className="contact-item">
-              <Icon name="whatsapp" />
-              <div>
-                <strong>WhatsApp</strong>
-                <p>
-                  <a href={business.whatsapp.href} target="_blank" rel="noopener noreferrer">
-                    {business.whatsapp.display}
-                  </a>
-                </p>
-              </div>
-            </div>
-            <div className="contact-item">
-              <Icon name="mail" />
-              <div>
-                <strong>Email</strong>
-                <p>
-                  <a href={`mailto:${business.email}`}>{business.email}</a>
-                </p>
-              </div>
-            </div>
-            <div className="contact-item">
-              <Icon name="clock" />
-              <div>
-                <strong>Hours</strong>
-                <p>{business.hours.display}</p>
-              </div>
-            </div>
-            <p className="fine-print">{business.responseEstimate.disclaimer}</p>
-          </aside>
         </div>
       </section>
       <JsonLd data={webPageSchema("KeyGo Locksmith Service", metadata.description as string, "/")} />
-    </>
+    </div>
   );
 }

@@ -51,7 +51,7 @@ export function Header() {
         </nav>
         <a className="header-cta" href={business.phone.href} aria-label={`Call KeyGo at ${business.phone.display}`}>
           <Icon name="phone" className="icon-sm" />
-          <span>{business.phone.display}</span>
+          <span>Call Now</span>
         </a>
         <button
           ref={menuButtonRef}

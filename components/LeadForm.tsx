@@ -80,10 +80,10 @@ export function LeadForm() {
   return (
     <form className="contact-form" onSubmit={onSubmit} noValidate={false}>
       <div className="form-group">
-        <label htmlFor="lead-service">Service type</label>
+        <label htmlFor="lead-service">Service Type *</label>
         <select id="lead-service" name="service" required defaultValue="">
           <option value="" disabled>
-            Select a service type
+            Select service type
           </option>
           <option value="car">Vehicle</option>
           <option value="home">Home</option>
@@ -92,11 +92,20 @@ export function LeadForm() {
         </select>
       </div>
       <div className="form-group">
-        <label htmlFor="lead-name">Name</label>
-        <input id="lead-name" name="name" type="text" autoComplete="name" minLength={2} maxLength={80} required />
+        <label htmlFor="lead-name">Name *</label>
+        <input
+          id="lead-name"
+          name="name"
+          type="text"
+          autoComplete="name"
+          minLength={2}
+          maxLength={80}
+          placeholder="John Doe"
+          required
+        />
       </div>
       <div className="form-group">
-        <label htmlFor="lead-phone">Phone</label>
+        <label htmlFor="lead-phone">Phone *</label>
         <input
           id="lead-phone"
           name="phone"
@@ -106,6 +115,7 @@ export function LeadForm() {
           minLength={7}
           maxLength={30}
           pattern="[+()\-\. 0-9]{7,30}"
+          placeholder="(123) 456-7890"
           aria-describedby="lead-phone-help"
           required
         />
@@ -114,14 +124,8 @@ export function LeadForm() {
         </p>
       </div>
       <div className="form-group">
-        <label htmlFor="lead-message">What do you need help with?</label>
-        <textarea
-          id="lead-message"
-          name="message"
-          rows={5}
-          maxLength={1000}
-          placeholder="Vehicle or door details and service location"
-        />
+        <label htmlFor="lead-message">Message</label>
+        <textarea id="lead-message" name="message" rows={5} maxLength={1000} placeholder="Tell us what happened..." />
       </div>
       <div className="honeypot" aria-hidden="true">
         <label htmlFor="lead-company">Company website</label>
