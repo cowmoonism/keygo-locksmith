@@ -56,7 +56,9 @@ test.describe("interaction", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.locator(".mobile-menu-toggle")).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("link", { name: "Services", exact: true })).toBeVisible();
+    await expect(
+      page.getByLabel("Primary navigation").getByRole("link", { name: "Services", exact: true }),
+    ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
   });
