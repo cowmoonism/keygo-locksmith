@@ -931,6 +931,10 @@ a.city-tag:hover {
 
 @media (max-width: 768px) {
   body {
+    padding-bottom: 0;
+  }
+
+  body {
     padding-bottom: 74px;
   }
 
@@ -1067,5 +1071,255 @@ a.city-tag:hover {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* Homepage production-parity layer. The retained legacy stylesheet supplies the
+   base visual system; these selectors isolate the approved homepage geometry
+   from components used on service, city, and legal routes. */
+.header-container {
+  min-height: 89.59px;
+}
+
+.home-page .hero {
+  padding: 60px 0 80px;
+}
+
+.home-page .hero-container {
+  display: block;
+}
+
+.home-page .hero-content {
+  max-width: 700px;
+}
+
+.home-page .hero-badges {
+  gap: 24px;
+}
+
+.home-page .hero-badges > .badge {
+  display: flex;
+  min-height: 50.8px;
+}
+
+.home-page .hero-badges .badge > span {
+  display: inline;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.home-page .service-box {
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-page .section-heading > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-page .about-grid {
+  display: block;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.home-page .about-intro {
+  text-align: center;
+}
+
+.home-page .feature h3 {
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.home-page .coverage-grid {
+  align-items: start;
+}
+
+.home-page .coverage-card .fine-print {
+  margin-top: 20px;
+}
+
+.home-page .cities-tags a {
+  text-decoration: none;
+}
+
+.home-page .city-tag {
+  color: var(--text);
+}
+
+.home-page a.city-tag:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.home-page .automotive-card-full > h3 a,
+.home-page .service-detail-card > h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-page .service-list a,
+.home-page .price-row a {
+  color: inherit;
+  text-decoration-color: rgba(21, 128, 61, 0.42);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.home-page .automotive-column .brand-logos-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.home-page .automotive-column .brand-logo-wrapper {
+  min-width: 70px;
+}
+
+.home-page .automotive-column .brand-logo-img {
+  width: 50px;
+  height: 50px;
+}
+
+.home-page .case-image {
+  height: 250px;
+  aspect-ratio: auto;
+}
+
+.home-page .pricing-table a {
+  text-decoration-thickness: 1px;
+}
+
+.home-page .contact-info-card .info-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--primary-dark);
+}
+
+.home-page .contact-form-wrapper .section-heading,
+.home-page .contact-form-wrapper .section-description {
+  text-align: left;
+}
+
+.home-page .contact-form-wrapper .section-description {
+  max-width: none;
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.home-page .contact-grid > *,
+.home-page .contact-form,
+.home-page .form-group {
+  min-width: 0;
+}
+
+.home-page .form-group input,
+.home-page .form-group select,
+.home-page .form-group textarea {
+  width: 100%;
+  max-width: 100%;
+  background: var(--bg);
+}
+
+.home-page .turnstile-field {
+  min-height: 70px;
+}
+
+.footer-content {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.footer-bottom p + p {
+  margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  .header-container {
+    min-height: 89px;
+    padding: 16px 24px;
+  }
+
+  .logo-img {
+    width: 84px;
+    height: 50px;
+  }
+
+  .nav {
+    top: 89px;
+    max-height: calc(100vh - 89px);
+    padding: 8px 24px;
+  }
+
+  .nav-list {
+    gap: 0;
+  }
+
+  .menu-backdrop {
+    inset: 89px 0 0;
+  }
+
+  .header-cta span {
+    display: inline;
+  }
+
+  .home-page .hero {
+    padding: 60px 0 80px;
+  }
+
+  .home-page .hero-title {
+    font-size: 36px;
+  }
+
+  .home-page .hero-description {
+    font-size: 18px;
+  }
+
+  .home-page .quick-services,
+  .home-page .about-section,
+  .home-page .coverage-section,
+  .home-page .process-section,
+  .home-page .detailed-services,
+  .home-page .cases-section,
+  .home-page .pricing-section,
+  .home-page .contact-section {
+    padding-block: 80px;
+  }
+
+  .home-page .section-heading {
+    font-size: 32px;
+  }
+
+  .home-page .automotive-card-full {
+    padding: 28px 22px;
+  }
+
+  .home-page .case-image {
+    height: 250px;
+  }
+
+  .floating-buttons {
+    right: 20px;
+    bottom: 20px;
+    flex-direction: column;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .header-cta span {
+    display: inline;
+  }
+
+  .header-cta {
+    width: auto;
+    padding: 8px 14px;
   }
 }
