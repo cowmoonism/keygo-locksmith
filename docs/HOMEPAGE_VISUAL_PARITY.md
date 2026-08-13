@@ -1,5 +1,7 @@
 # Homepage visual parity report
 
+> Superseded on 2026-08-13. This earlier report was not accepted as proof of production parity. The corrective task independently re-audits production and records its final public-staging evidence in `docs/LEGACY_HOMEPAGE_PARITY_FINAL.md`.
+
 Completion date: 2026-08-12
 
 Branch: `feat/nextjs-production-rebuild`

@@ -2,7 +2,6 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { business } from "@/content/business";
 import { TurnstileWidget, type TurnstileWidgetHandle } from "@/components/TurnstileWidget";
 import { captureLeadAttribution } from "@/lib/leads/attribution";
 
@@ -85,7 +84,7 @@ export function LeadForm() {
           <option value="" disabled>
             Select service type
           </option>
-          <option value="car">Vehicle</option>
+          <option value="car">Car</option>
           <option value="home">Home</option>
           <option value="business">Business</option>
           <option value="other">Other</option>
@@ -120,7 +119,7 @@ export function LeadForm() {
           required
         />
         <p id="lead-phone-help" className="field-help">
-          A number where the technician can reach you.
+          Format: (XXX) XXX-XXXX
         </p>
       </div>
       <div className="form-group">
@@ -133,12 +132,11 @@ export function LeadForm() {
       </div>
       <TurnstileWidget ref={turnstileRef} siteKey={turnstileSiteKey} onToken={setTurnstileToken} />
       <button className="btn btn-primary btn-submit" type="submit" disabled={state.kind === "pending"}>
-        {state.kind === "pending" ? "Sending…" : "Request service"}
+        {state.kind === "pending" ? "Sending…" : "Send Message"}
       </button>
       <p className="form-note">
-        By submitting, you agree to the <Link href="/privacy-policy">Privacy Policy</Link> and{" "}
-        <Link href="/terms-of-use">Terms of Use</Link>. For immediate help, call{" "}
-        <a href={business.phone.href}>{business.phone.display}</a>.
+        *By submitting this form, you agree to our <Link href="/privacy-policy">Privacy Policy</Link> and{" "}
+        <Link href="/terms-of-use">Terms of Use</Link>.
       </p>
       <div
         className={`form-status ${state.kind}`}

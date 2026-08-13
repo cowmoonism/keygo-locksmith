@@ -1,5 +1,5 @@
+import Image from "next/image";
 import { business } from "@/content/business";
-import { Icon } from "./Icon";
 
 export function MobileActions() {
   return (
@@ -9,7 +9,7 @@ export function MobileActions() {
         href={business.phone.href}
         aria-label={`Call ${business.phone.display}`}
       >
-        <Icon name="phone" />
+        <Image className="call-icon-white" src="/images/call-icon.svg" width={24} height={24} alt="" />
       </a>
       <a
         className="floating-btn floating-btn-whatsapp"
@@ -18,7 +18,7 @@ export function MobileActions() {
         rel="noopener noreferrer"
         aria-label={`Message KeyGo on WhatsApp at ${business.whatsapp.display}`}
       >
-        <Icon name="whatsapp" />
+        <Image className="whatsapp-icon-white" src="/images/whatsapp-icon.svg" width={24} height={24} alt="" />
       </a>
     </div>
   );

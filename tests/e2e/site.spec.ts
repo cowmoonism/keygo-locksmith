@@ -73,7 +73,7 @@ test.describe("interaction", () => {
       }),
     );
     await page.goto("/contact");
-    await page.getByRole("button", { name: "Request service" }).click();
+    await page.getByRole("button", { name: "Send Message" }).click();
     await expect(page.locator("#lead-service")).toHaveJSProperty("validity.valid", false);
 
     await page.selectOption("#lead-service", "home");
@@ -81,7 +81,7 @@ test.describe("interaction", () => {
     await page.fill("#lead-phone", "+1 206 555 0123");
     await page.fill("#lead-message", "Locked out");
     await page.waitForTimeout(2_050);
-    await page.getByRole("button", { name: "Request service" }).click();
+    await page.getByRole("button", { name: "Send Message" }).click();
     await expect(page.locator(".form-status[role='alert']")).toContainText("could not confirm delivery", {
       ignoreCase: true,
     });
@@ -110,7 +110,7 @@ test.describe("interaction", () => {
     await page.fill("#lead-phone", "+1 206 555 0123");
     await page.fill("#lead-message", "Locked out");
     await expect(page.getByTestId("turnstile-ready")).toBeVisible();
-    const submit = page.getByRole("button", { name: "Request service" });
+    const submit = page.getByRole("button", { name: "Send Message" });
     await submit.dblclick();
     await expect(page.locator(".form-status.success")).toContainText("delivered", { ignoreCase: true });
     expect(requests).toBe(1);

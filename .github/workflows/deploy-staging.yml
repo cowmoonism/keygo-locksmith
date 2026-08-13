@@ -15,7 +15,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       NEXT_PUBLIC_SITE_ENV: staging
-      NEXT_PUBLIC_SITE_URL: https://keygo-locksmith-staging.workers.dev
+      NEXT_PUBLIC_SITE_URL: https://keygo-locksmith-staging.withered-cell-4235.workers.dev
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
     steps:
       - uses: actions/checkout@v4

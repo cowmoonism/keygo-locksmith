@@ -30,11 +30,14 @@ for (const path of ["/", "/services/car-lockout", "/service-areas/everett"]) {
     const metrics = await page.evaluate(() => {
       const resources = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
       const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
+      const resourceTransferBytes = resources.reduce((total, resource) => total + resource.transferSize, 0);
       return {
         lcp: window.__keygoVitals?.lcp ?? 0,
         cls: window.__keygoVitals?.cls ?? 0,
         domContentLoaded: navigation.domContentLoadedEventEnd,
-        totalTransferBytes: resources.reduce((total, resource) => total + resource.transferSize, 0),
+        documentTransferBytes: navigation.transferSize,
+        resourceTransferBytes,
+        totalTransferBytes: navigation.transferSize + resourceTransferBytes,
         jsTransferBytes: resources
           .filter((resource) => resource.name.includes(".js"))
           .reduce((total, resource) => total + resource.transferSize, 0),

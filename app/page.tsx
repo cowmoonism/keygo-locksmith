@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
 import { business } from "@/content/business";
 import { cities } from "@/content/cities";
 import { processSteps } from "@/content/navigation";
-import { serviceCategories, serviceMap, type ServiceSlug } from "@/content/services";
-import type { ServicePageContent } from "@/content/types";
+import { serviceMap, type ServiceSlug } from "@/content/services";
 import { vehicleBrands } from "@/content/vehicles";
 import { workCases } from "@/content/work-cases";
 import { createPageMetadata, webPageSchema } from "@/lib/seo";
@@ -74,16 +72,52 @@ const homepagePricing = [
 
 const residentialPricing = [
   { slug: "home-lockout", label: "House lockout" },
-  { slug: "lock-rekeying", label: "Rekey" },
+  { slug: "lock-rekeying", label: "Rekey per visit" },
 ] as const satisfies readonly { readonly slug: ServiceSlug; readonly label: string }[];
 
-function ServiceLinkList({ services }: { readonly services: readonly ServicePageContent[] }) {
+const automotivePricing = [
+  { slug: "car-lockout", label: "Car lockout" },
+  { slug: "car-key-duplication", label: "Key duplicate" },
+  { slug: "all-keys-lost", label: "All keys lost" },
+  { slug: "smart-key-programming", label: "Smart key" },
+  { slug: "ignition-repair", label: "Ignition repair" },
+] as const satisfies readonly { readonly slug: ServiceSlug; readonly label: string }[];
+
+const automotiveServiceItems = [
+  { slug: "car-lockout", label: "Vehicle lockouts - non-damaging techniques" },
+  { slug: "all-keys-lost", label: "Complete key replacement when all keys are lost" },
+  { slug: "car-key-duplication", label: "Key duplication for supported vehicles" },
+  { slug: "smart-key-programming", label: "Smart key programming for proximity keys" },
+  { slug: "ignition-repair", label: "Lock & ignition repair and replacement" },
+  { slug: "immobilizer-programming", label: "Immobilizer programming" },
+  { slug: "car-key-replacement", label: "Car key replacement for supported models" },
+] as const satisfies readonly { readonly slug: ServiceSlug; readonly label: string }[];
+
+const residentialServiceItems = [
+  { slug: "home-lockout", label: "Residential lockouts - safe entry methods" },
+  { slug: "lock-rekeying", label: "Lock rekeying after moves or lost keys" },
+  { slug: "deadbolt-installation", label: "Deadbolt installation and security upgrades" },
+  { slug: "smart-lock-installation", label: "Smart lock installation (Wi-Fi & Z-Wave)" },
+  { label: "Specialty locks - mailbox, garage, padlocks" },
+] as const satisfies readonly { readonly slug?: ServiceSlug; readonly label: string }[];
+
+const commercialServiceItems = [
+  { label: "Commercial lock services for offices and retail" },
+  { slug: "master-key-systems", label: "Master key systems with high-security cylinders" },
+  { slug: "access-control", label: "Electronic access control installation" },
+  { label: "Door hardware repair and maintenance" },
+  { label: "Professional invoices and COI available" },
+] as const satisfies readonly { readonly slug?: ServiceSlug; readonly label: string }[];
+
+function ServiceLinkList({
+  items,
+}: {
+  readonly items: readonly { readonly slug?: ServiceSlug; readonly label: string }[];
+}) {
   return (
     <ul className="service-list">
-      {services.map((service) => (
-        <li key={service.slug}>
-          <Link href={`/services/${service.slug}`}>{service.shortTitle}</Link>
-        </li>
+      {items.map((item) => (
+        <li key={item.label}>{item.slug ? <Link href={`/services/${item.slug}`}>{item.label}</Link> : item.label}</li>
       ))}
     </ul>
   );
@@ -106,11 +140,11 @@ export default function HomePage() {
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary" href={business.phone.href}>
-                <Icon name="phone" className="icon-sm" />
+                <Image className="btn-icon" src="/images/call-icon.svg" width={18} height={18} alt="" />
                 Call {business.phone.display}
               </a>
               <a className="btn btn-outline" href={business.whatsapp.href} target="_blank" rel="noopener noreferrer">
-                <Icon name="whatsapp" className="icon-sm" />
+                <Image className="btn-icon" src="/images/whatsapp-icon.svg" width={18} height={18} alt="" />
                 WhatsApp
               </a>
             </div>
@@ -261,12 +295,12 @@ export default function HomePage() {
             <div className="automotive-content-grid">
               <div className="automotive-column">
                 <h4>What We Do</h4>
-                <ServiceLinkList services={serviceCategories.automotive} />
+                <ServiceLinkList items={automotiveServiceItems} />
               </div>
               <div className="automotive-column">
                 <h4>Pricing</h4>
                 <div className="service-pricing">
-                  {homepagePricing.slice(2).map((item) => (
+                  {automotivePricing.map((item) => (
                     <div className="price-row" key={item.slug}>
                       <Link href={`/services/${item.slug}`}>{item.label}</Link>
                       <strong>{serviceMap.get(item.slug)?.pricing[0]?.value}</strong>
@@ -276,6 +310,18 @@ export default function HomePage() {
               </div>
               <div className="automotive-column">
                 <h4>Popular Brands We Service</h4>
+                <div className="brands-notice">
+                  <div className="brands-notice-icon" aria-hidden="true">
+                    ℹ️
+                  </div>
+                  <div className="brands-notice-text">
+                    <strong>We service most major car brands!</strong>
+                    <p>
+                      These are just the most popular ones. Don&apos;t see your brand? Call us — we likely service it
+                      too!
+                    </p>
+                  </div>
+                </div>
                 <div className="brands-grid">
                   {[vehicleBrands.slice(0, 6), vehicleBrands.slice(6)].map((brands, index) => (
                     <div className="brand-category" key={index === 0 ? "european" : "american-asian"}>
@@ -283,7 +329,13 @@ export default function HomePage() {
                       <div className="brand-logos-row">
                         {brands.map((brand) => (
                           <div className="brand-logo-wrapper" key={brand.name}>
-                            <Image className="brand-logo-img" src={brand.logo} width={50} height={50} alt="" />
+                            <Image
+                              className="brand-logo-img"
+                              src={brand.logo}
+                              width={brand.width}
+                              height={brand.height}
+                              alt=""
+                            />
                             <span className="brand-name">{brand.name}</span>
                           </div>
                         ))}
@@ -304,7 +356,7 @@ export default function HomePage() {
               <h3>
                 <Link href="/services/residential-locksmith">Residential Services</Link>
               </h3>
-              <ServiceLinkList services={serviceCategories.residential} />
+              <ServiceLinkList items={residentialServiceItems} />
               <div className="service-pricing">
                 {residentialPricing.map((item) => (
                   <div className="price-row" key={item.slug}>
@@ -319,7 +371,7 @@ export default function HomePage() {
               <h3>
                 <Link href="/services/commercial-locksmith">Commercial Services</Link>
               </h3>
-              <ServiceLinkList services={serviceCategories.commercial} />
+              <ServiceLinkList items={commercialServiceItems} />
               <div className="service-pricing">
                 <div className="price-row">
                   <span>Commercial services</span>
@@ -399,7 +451,9 @@ export default function HomePage() {
               <div className="contact-info-card">
                 <h3 id="contact-info-heading">Contact Information</h3>
                 <div className="info-item">
-                  <Icon name="phone" className="info-icon" />
+                  <span className="info-icon" aria-hidden="true">
+                    📞
+                  </span>
                   <div>
                     <strong>Phone</strong>
                     <p>
@@ -408,7 +462,9 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="info-item">
-                  <Icon name="mail" className="info-icon" />
+                  <span className="info-icon" aria-hidden="true">
+                    ✉️
+                  </span>
                   <div>
                     <strong>Email</strong>
                     <p>
@@ -417,14 +473,16 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="info-item">
-                  <Icon name="clock" className="info-icon" />
+                  <span className="info-icon" aria-hidden="true">
+                    🕐
+                  </span>
                   <div>
                     <strong>Hours</strong>
                     <p>{business.hours.display}</p>
                   </div>
                 </div>
                 <a className="btn btn-primary contact-cta" href={business.phone.href}>
-                  <Icon name="phone" className="icon-sm" />
+                  <Image className="btn-icon" src="/images/call-icon.svg" width={18} height={18} alt="" />
                   Call Now: {business.phone.display}
                 </a>
               </div>

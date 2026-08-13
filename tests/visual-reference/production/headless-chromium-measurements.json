@@ -1,0 +1,49 @@
+{
+  "capturedAt": "2026-08-13",
+  "source": "https://keygolocksmith.com/",
+  "environment": "Playwright Chromium headless on Windows",
+  "viewports": {
+    "390": {
+      "clientWidth": 390,
+      "documentHeight": 17202,
+      "header": { "x": 0, "y": 0, "width": 390, "height": 90.59375 },
+      "logo": { "x": 24, "y": 16, "width": 83.484375, "height": 50 },
+      "hero": { "x": 0, "y": 90.59375, "width": 390, "height": 853.140625 },
+      "heroContent": { "x": 24, "y": 150.59375, "width": 342, "height": 713.140625 },
+      "h1": { "x": 24, "y": 150.59375, "width": 342, "height": 158.375 },
+      "ctaRow": { "x": 24, "y": 488.15625, "width": 342, "height": 127.1875 },
+      "badges": { "x": 24, "y": 663.34375, "width": 342, "height": 200.390625 },
+      "servicesHeading": { "x": 24, "y": 1023.734375, "width": 342, "height": 51.1875 },
+      "serviceCards": [
+        { "x": 24, "y": 1090.921875, "width": 342, "height": 364.375 },
+        { "x": 24, "y": 1487.296875, "width": 342, "height": 364.375 },
+        { "x": 24, "y": 1883.671875, "width": 342, "height": 364.375 }
+      ],
+      "coverage": { "x": 24, "y": 3717.546875, "width": 342, "height": 803.875 },
+      "pricing": { "x": 24, "y": 13951.875, "width": 342, "height": 594.5 },
+      "contact": { "x": 24, "y": 14800.765625, "width": 342, "height": 1403.859375 },
+      "footer": { "x": 0, "y": 16284.625, "width": 390, "height": 917.421875 }
+    },
+    "1440": {
+      "clientWidth": 1440,
+      "documentHeight": 9842,
+      "header": { "x": 0, "y": 0, "width": 1440, "height": 90.59375 },
+      "logo": { "x": 144, "y": 16, "width": 83.484375, "height": 50 },
+      "hero": { "x": 0, "y": 90.59375, "width": 1440, "height": 702.765625 },
+      "heroContent": { "x": 144, "y": 150.59375, "width": 700, "height": 562.765625 },
+      "h1": { "x": 144, "y": 150.59375, "width": 700, "height": 246.375 },
+      "ctaRow": { "x": 144, "y": 556.96875, "width": 700, "height": 57.59375 },
+      "badges": { "x": 144, "y": 662.5625, "width": 700, "height": 50.796875 },
+      "servicesHeading": { "x": 144, "y": 873.359375, "width": 1152, "height": 67.1875 },
+      "serviceCards": [
+        { "x": 144, "y": 956.546875, "width": 362.65625, "height": 364.375 },
+        { "x": 538.65625, "y": 956.546875, "width": 362.671875, "height": 364.375 },
+        { "x": 933.328125, "y": 956.546875, "width": 362.65625, "height": 364.375 }
+      ],
+      "coverage": { "x": 144, "y": 2524.859375, "width": 1152, "height": 339.953125 },
+      "pricing": { "x": 370, "y": 7599.5625, "width": 700, "height": 524.125 },
+      "contact": { "x": 144, "y": 8378.078125, "width": 1152, "height": 822.328125 },
+      "footer": { "x": 0, "y": 9280.40625, "width": 1440, "height": 561.125 }
+    }
+  }
+}

@@ -45,7 +45,7 @@ For E2E against the Cloudflare-compatible runtime:
 
 ```powershell
 $env:NEXT_PUBLIC_SITE_ENV = "staging"
-$env:NEXT_PUBLIC_SITE_URL = "https://keygo-locksmith-staging.workers.dev"
+$env:NEXT_PUBLIC_SITE_URL = "https://keygo-locksmith-staging.withered-cell-4235.workers.dev"
 $env:NEXT_PUBLIC_TURNSTILE_SITE_KEY = "<staging-site-key>"
 npm run build:cloudflare
 npm run preview:worker

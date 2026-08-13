@@ -72,7 +72,7 @@ test.describe("canonical Linux visual regression", () => {
     await gotoVisualPage(page, "/contact", { turnstile: true });
     const form = page.locator(".contact-form");
     await expect(form).toHaveScreenshot("lead-form-idle.png");
-    await page.getByRole("button", { name: "Request service" }).click();
+    await page.getByRole("button", { name: "Send Message" }).click();
     await settleVisualState(page);
     await expect(form).toHaveScreenshot("lead-form-validation.png");
   });

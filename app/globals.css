@@ -64,17 +64,11 @@ textarea {
 }
 
 .brand {
-  display: inline-flex;
   flex: 0 0 auto;
 }
 
 .header-container {
   position: relative;
-}
-
-.logo-img {
-  width: 84px;
-  height: 50px;
 }
 
 .nav-list a,
@@ -123,54 +117,6 @@ textarea {
 
 .hero {
   padding: 72px 0 88px;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
-  align-items: center;
-  gap: 56px;
-}
-
-.hero-art {
-  display: grid;
-  place-items: center;
-}
-
-.hero-art-ring {
-  position: relative;
-  display: grid;
-  width: min(330px, 100%);
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid rgba(21, 128, 61, 0.2);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.76);
-  box-shadow: var(--shadow-lg);
-}
-
-.hero-art-ring::before,
-.hero-art-ring::after {
-  position: absolute;
-  border: 1px solid rgba(21, 128, 61, 0.17);
-  border-radius: 50%;
-  content: "";
-}
-
-.hero-art-ring::before {
-  inset: 24px;
-}
-
-.hero-art-ring::after {
-  inset: 48px;
-}
-
-.hero-art-ring img {
-  position: relative;
-  z-index: 1;
-  width: 55%;
-  height: auto;
-  filter: drop-shadow(0 16px 20px rgba(15, 23, 42, 0.16));
 }
 
 .hero-badges {
@@ -939,10 +885,6 @@ a.city-tag:hover {
     padding-bottom: 0;
   }
 
-  body {
-    padding-bottom: 74px;
-  }
-
   .section-pad {
     padding-block: 64px;
   }
@@ -953,11 +895,6 @@ a.city-tag:hover {
 
   .header-container {
     padding: 11px 16px;
-  }
-
-  .logo-img {
-    width: 70px;
-    height: 42px;
   }
 
   .nav {
@@ -983,14 +920,6 @@ a.city-tag:hover {
 
   .hero {
     padding: 52px 0 64px;
-  }
-
-  .hero-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-art {
-    display: none;
   }
 
   .hero-title {
@@ -1082,10 +1011,6 @@ a.city-tag:hover {
 /* Homepage production-parity layer. The retained legacy stylesheet supplies the
    base visual system; these selectors isolate the approved homepage geometry
    from components used on service, city, and legal routes. */
-.header-container {
-  min-height: 89.59px;
-}
-
 .home-page .hero {
   padding: 60px 0 80px;
 }
@@ -1171,9 +1096,11 @@ a.city-tag:hover {
 .home-page .service-list a,
 .home-page .price-row a {
   color: inherit;
-  text-decoration-color: rgba(21, 128, 61, 0.42);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration: none;
+}
+
+.home-page .price-row a {
+  color: var(--text-muted);
 }
 
 .home-page .automotive-column .brand-logos-row {
@@ -1183,12 +1110,12 @@ a.city-tag:hover {
 }
 
 .home-page .automotive-column .brand-logo-wrapper {
-  min-width: 70px;
+  min-width: 80px;
 }
 
 .home-page .automotive-column .brand-logo-img {
   width: 50px;
-  height: 50px;
+  height: auto;
 }
 
 .home-page .case-image {
@@ -1196,14 +1123,10 @@ a.city-tag:hover {
   aspect-ratio: auto;
 }
 
-.home-page .pricing-table a {
-  text-decoration-thickness: 1px;
-}
-
-.home-page .contact-info-card .info-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--primary-dark);
+.home-page .pricing-row a {
+  color: var(--text);
+  font-size: 18px;
+  text-decoration: none;
 }
 
 .home-page .contact-form-wrapper .section-heading,
@@ -1239,24 +1162,14 @@ a.city-tag:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.footer-bottom p + p {
-  margin-top: 4px;
-}
-
 @media (max-width: 768px) {
   .header-container {
-    min-height: 89px;
     padding: 16px 24px;
   }
 
-  .logo-img {
-    width: 84px;
-    height: 50px;
-  }
-
   .nav {
-    top: 89px;
-    max-height: calc(100vh - 89px);
+    top: 90.59px;
+    max-height: calc(100vh - 90.59px);
     padding: 8px 24px;
   }
 
@@ -1265,7 +1178,7 @@ a.city-tag:hover {
   }
 
   .menu-backdrop {
-    inset: 89px 0 0;
+    inset: 90.59px 0 0;
   }
 
   .header-cta span {

@@ -12,7 +12,7 @@ Do not upload the repository root to public static hosting. Wrangler bundles `cu
 
 - Node.js 20.9+ (Node 24 recommended) and npm.
 - A Cloudflare account with Workers, KV, SQLite-backed Durable Objects, and Turnstile access.
-- A staging Turnstile widget named `KeyGo Locksmith Staging Leads`, restricted to `keygo-locksmith-staging.workers.dev`.
+- A staging Turnstile widget named `KeyGo Locksmith Staging Leads`, restricted to `keygo-locksmith-staging.withered-cell-4235.workers.dev`.
 - A verified Google Forms destination or HTTPS webhook for lead delivery.
 
 From the extracted project folder:
@@ -57,7 +57,7 @@ Cloudflare dashboard: Turnstile > Add widget.
 
 - Use a separate widget for staging and production.
 - Exact staging widget name: `KeyGo Locksmith Staging Leads`.
-- Staging hostname: `keygo-locksmith-staging.workers.dev`.
+- Staging hostname: `keygo-locksmith-staging.withered-cell-4235.workers.dev`.
 - Production hostname later: `keygolocksmith.com`.
 - The site key is public and must be supplied to the staging build as `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 - The widget secret is server-only and must be stored as `TURNSTILE_SECRET_KEY` for `--env staging`.
@@ -117,7 +117,7 @@ PowerShell:
 
 ```powershell
 $env:NEXT_PUBLIC_SITE_ENV = "staging"
-$env:NEXT_PUBLIC_SITE_URL = "https://keygo-locksmith-staging.workers.dev"
+$env:NEXT_PUBLIC_SITE_URL = "https://keygo-locksmith-staging.withered-cell-4235.workers.dev"
 $env:NEXT_PUBLIC_TURNSTILE_SITE_KEY = "<real-staging-site-key>"
 npm run validate
 npm run build:cloudflare

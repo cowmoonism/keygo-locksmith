@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { business } from "@/content/business";
 import { primaryNavigation } from "@/content/navigation";
-import { Icon } from "./Icon";
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
@@ -36,7 +35,7 @@ export function Header() {
     <header className="header">
       <div className="header-container">
         <Link className="brand" href="/" aria-label={`${business.name} home`} onClick={() => setIsOpen(false)}>
-          <Image className="logo-img" src="/images/logo.webp" width={134} height={80} priority alt={business.name} />
+          <Image className="logo-img" src="/images/logo.webp" width={536} height={321} priority alt={business.name} />
         </Link>
         <nav id="primary-navigation" className={`nav${isOpen ? " active" : ""}`} aria-label="Primary navigation">
           <ul className="nav-list">
@@ -50,7 +49,7 @@ export function Header() {
           </ul>
         </nav>
         <a className="header-cta" href={business.phone.href} aria-label={`Call KeyGo at ${business.phone.display}`}>
-          <Icon name="phone" className="icon-sm" />
+          <Image className="call-icon" src="/images/call-icon.svg" width={16} height={16} alt="" />
           <span>Call Now</span>
         </a>
         <button

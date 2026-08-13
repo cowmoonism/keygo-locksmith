@@ -127,7 +127,13 @@ describe("lead processing delivery semantics", () => {
     const config = await readFile("wrangler.jsonc", "utf8");
     expect(config).toContain('"name": "keygo-locksmith-staging"');
     expect(config).toContain('"name": "keygo-locksmith-production"');
-    expect(config).toContain('"NEXT_PUBLIC_SITE_URL": "https://keygo-locksmith-staging.workers.dev"');
+    expect(config).toContain(
+      '"NEXT_PUBLIC_SITE_URL": "https://keygo-locksmith-staging.withered-cell-4235.workers.dev"',
+    );
+    expect(config).toContain('"ALLOWED_ORIGINS": "https://keygo-locksmith-staging.withered-cell-4235.workers.dev"');
+    expect(config).toContain(
+      '"TURNSTILE_EXPECTED_HOSTNAMES": "keygo-locksmith-staging.withered-cell-4235.workers.dev"',
+    );
     expect(config).toContain('"NEXT_PUBLIC_SITE_URL": "https://keygolocksmith.com"');
     expect(config.match(/"name": "LEAD_SUBMISSIONS"/g)).toHaveLength(2);
     expect(config).not.toContain("TELEGRAM_BOT_TOKEN");

@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 25
     env:
       NEXT_PUBLIC_SITE_ENV: staging
-      NEXT_PUBLIC_SITE_URL: https://keygo-locksmith-staging.workers.dev
+      NEXT_PUBLIC_SITE_URL: https://keygo-locksmith-staging.withered-cell-4235.workers.dev
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
       PLAYWRIGHT_BASE_URL: http://127.0.0.1:8787
       EXPECT_NOINDEX: "true"
