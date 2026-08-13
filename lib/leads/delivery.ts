@@ -1,3 +1,4 @@
+import { legacyGoogleForm } from "./legacy-google-form";
 import type { ValidatedLead } from "./schema";
 
 export interface LeadDeliveryEnvironment {
@@ -27,11 +28,11 @@ export async function deliverLead(
   if (!env.LEAD_PROVIDER || env.LEAD_PROVIDER === "disabled") return { ok: false, reason: "disabled" };
 
   if (env.LEAD_PROVIDER === "google_forms") {
-    const formId = env.GOOGLE_FORM_ID;
-    const serviceEntry = env.GOOGLE_FORM_SERVICE_ENTRY;
-    const nameEntry = env.GOOGLE_FORM_NAME_ENTRY;
-    const phoneEntry = env.GOOGLE_FORM_PHONE_ENTRY;
-    const messageEntry = env.GOOGLE_FORM_MESSAGE_ENTRY;
+    const formId = env.GOOGLE_FORM_ID || legacyGoogleForm.formId;
+    const serviceEntry = env.GOOGLE_FORM_SERVICE_ENTRY || legacyGoogleForm.serviceEntry;
+    const nameEntry = env.GOOGLE_FORM_NAME_ENTRY || legacyGoogleForm.nameEntry;
+    const phoneEntry = env.GOOGLE_FORM_PHONE_ENTRY || legacyGoogleForm.phoneEntry;
+    const messageEntry = env.GOOGLE_FORM_MESSAGE_ENTRY || legacyGoogleForm.messageEntry;
     if (!formId || !serviceEntry || !nameEntry || !phoneEntry || !messageEntry)
       return { ok: false, reason: "misconfigured" };
     const body = new URLSearchParams({

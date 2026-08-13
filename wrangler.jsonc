@@ -42,8 +42,8 @@
         "NEXT_PUBLIC_SITE_URL": "https://keygo-locksmith-staging.workers.dev",
         "ALLOWED_ORIGINS": "https://keygo-locksmith-staging.workers.dev",
         "TURNSTILE_EXPECTED_HOSTNAMES": "keygo-locksmith-staging.workers.dev",
-        "LEAD_PROVIDER": "disabled",
-        "TELEGRAM_NOTIFICATIONS_ENABLED": "false",
+        "LEAD_PROVIDER": "google_forms",
+        "TELEGRAM_NOTIFICATIONS_ENABLED": "true",
         "TELEGRAM_API_TIMEOUT_MS": "5000",
       },
       "durable_objects": {
@@ -54,6 +54,11 @@
           },
         ],
       },
+      "kv_namespaces": [
+        {
+          "binding": "RATE_LIMIT",
+        },
+      ],
       "services": [
         {
           "binding": "WORKER_SELF_REFERENCE",

@@ -41,6 +41,7 @@ export async function verifyTurnstile(
 ): Promise<TurnstileResult> {
   const secret = options.env.TURNSTILE_SECRET_KEY;
   if (!secret) return { ok: false, reason: "misconfigured" };
+  if (!options.token.trim()) return { ok: false, reason: "rejected" };
 
   const hosts = expectedHostnames(options.env);
   if (hosts.size === 0) return { ok: false, reason: "misconfigured" };

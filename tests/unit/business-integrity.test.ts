@@ -44,6 +44,13 @@ describe("business source of truth", () => {
     expect(source.join("\n")).not.toContain(deprecatedPhone);
   });
 
+  it("keeps the archived browser script from delivering or retaining lead PII", async () => {
+    const legacyScript = await readFile(path.join(process.cwd(), "js", "script.js"), "utf8");
+    expect(legacyScript).not.toContain("form.submit()");
+    expect(legacyScript).not.toContain("formSubmissions");
+    expect(legacyScript).not.toMatch(/1FAIpQL[A-Za-z0-9_-]+/);
+  });
+
   it("does not expose a private address in public source or business schema", async () => {
     expect(business.isPublicStorefront).toBe(false);
     const publicSource = await Promise.all(["app", "components", "content", "lib", "public"].map(readSourceTree));

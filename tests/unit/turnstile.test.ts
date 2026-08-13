@@ -29,12 +29,18 @@ describe("Turnstile verification", () => {
     await expect(verifyTurnstile(options, wrongHost)).resolves.toEqual({ ok: false, reason: "rejected" });
   });
 
-  it("rejects missing configuration, reused tokens, and provider outages", async () => {
+  it("rejects missing configuration, missing tokens, expired or reused tokens, and provider outages", async () => {
     await expect(verifyTurnstile({ ...options, env: {} })).resolves.toEqual({ ok: false, reason: "misconfigured" });
-    const reused = vi
-      .fn<typeof fetch>()
-      .mockResolvedValue(Response.json({ success: false, "error-codes": ["timeout-or-duplicate"] }));
-    await expect(verifyTurnstile(options, reused)).resolves.toEqual({ ok: false, reason: "rejected" });
+    await expect(verifyTurnstile({ ...options, token: "" }, vi.fn<typeof fetch>())).resolves.toEqual({
+      ok: false,
+      reason: "rejected",
+    });
+    for (const errorCode of ["invalid-input-response", "timeout-or-duplicate"]) {
+      const rejected = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(Response.json({ success: false, "error-codes": [errorCode] }));
+      await expect(verifyTurnstile(options, rejected)).resolves.toEqual({ ok: false, reason: "rejected" });
+    }
     const outage = vi.fn<typeof fetch>().mockRejectedValue(new DOMException("Timed out", "AbortError"));
     await expect(verifyTurnstile(options, outage)).resolves.toEqual({ ok: false, reason: "upstream" });
   });

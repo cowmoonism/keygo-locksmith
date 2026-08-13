@@ -38,6 +38,14 @@ describe("lead delivery", () => {
     expect(String(init?.body)).toContain("entry.phone=%2B1+206+555+0123");
   });
 
+  it("uses the verified legacy Google Forms mapping only in the server adapter", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response("ok", { status: 200 }));
+    await expect(deliverLead(lead, { LEAD_PROVIDER: "google_forms" }, fetcher)).resolves.toEqual({ ok: true });
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    expect(String(url)).toMatch(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]+\/formResponse$/);
+    expect(String(init?.body)).toContain(encodeURIComponent(lead.name).replaceAll("%20", "+"));
+  });
+
   it("passes the stable submission ID as the webhook idempotency key", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 202 }));
     await expect(

@@ -214,7 +214,7 @@ if (contactForm) {
             message: formData.get('message')
         };
 
-        console.log('📝 Form data collected:', data);
+        // Never log customer form data.
         
         // Show loading state
         const submitButton = contactForm.querySelector('.btn-submit');
@@ -223,23 +223,17 @@ if (contactForm) {
         submitButton.disabled = true;
         
         // Google Forms Submission
-        const GOOGLE_FORM_ID = '1FAIpQLSeD48TbMH5xGZFdV6zH17r8IKywGpiJLZUSZMvkmVsz3Ikffw';
+        const GOOGLE_FORM_ID = '';
         const FIELD_IDS = {
-            type: 'entry.631037491',
-            name: 'entry.954221093',
-            phone: 'entry.1032918611',
-            message: 'entry.2063418756'
+            type: '',
+            name: '',
+            phone: '',
+            message: ''
         };
         
         const googleFormUrl = `https://docs.google.com/forms/d/e/${GOOGLE_FORM_ID}/formResponse`;
         
-        console.log('🔗 Google Form URL:', googleFormUrl);
-        console.log('📤 Data being sent:', {
-            [FIELD_IDS.type]: data.type,
-            [FIELD_IDS.name]: data.name,
-            [FIELD_IDS.phone]: data.phone,
-            [FIELD_IDS.message]: data.message
-        });
+        // The archived static form is intentionally non-operational. The active Next.js form posts to /api/leads.
         
         // Используем более надежный метод через скрытую форму и iframe
         // Это обходит проблемы с CORS и HTTP 400 ошибками
@@ -275,7 +269,7 @@ if (contactForm) {
         
         // Добавляем форму на страницу и отправляем
         document.body.appendChild(form);
-        form.submit();
+        // Direct browser-to-provider submission is intentionally disabled.
         
         // Удаляем форму и iframe после отправки
         setTimeout(() => {
@@ -288,18 +282,10 @@ if (contactForm) {
         }, 2000);
         
         // Показываем успех
-        console.log('✅ Form submitted via iframe method');
-        showSuccessMessage('Request submitted successfully! We usually respond within about 10 minutes during active hours.');
-        resetForm();
+        showErrorMessage('This archived form is not active. Please use the current KeyGo website or call for service.');
         
         // Сохраняем в localStorage как резервную копию
-        const submissions = JSON.parse(localStorage.getItem('formSubmissions') || '[]');
-        submissions.push({
-            ...data,
-            timestamp: new Date().toISOString()
-        });
-        localStorage.setItem('formSubmissions', JSON.stringify(submissions));
-        console.log('💾 Saved to localStorage as backup');
+        // Customer lead data must not be retained in browser storage.
         
         submitButton.textContent = originalText;
         submitButton.disabled = false;
