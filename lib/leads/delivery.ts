@@ -1,4 +1,4 @@
-import type { NormalizedLead } from "./schema";
+import type { ValidatedLead } from "./schema";
 
 export interface LeadDeliveryEnvironment {
   readonly LEAD_PROVIDER?: "disabled" | "google_forms" | "webhook";
@@ -7,6 +7,7 @@ export interface LeadDeliveryEnvironment {
   readonly GOOGLE_FORM_NAME_ENTRY?: string;
   readonly GOOGLE_FORM_PHONE_ENTRY?: string;
   readonly GOOGLE_FORM_MESSAGE_ENTRY?: string;
+  readonly GOOGLE_FORM_SUBMISSION_ID_ENTRY?: string;
   readonly LEAD_WEBHOOK_URL?: string;
   readonly LEAD_WEBHOOK_TOKEN?: string;
 }
@@ -15,11 +16,11 @@ export type DeliveryResult =
   { readonly ok: true } | { readonly ok: false; readonly reason: "disabled" | "misconfigured" | "upstream" };
 
 export interface LeadDeliveryProvider {
-  deliver(lead: NormalizedLead): Promise<DeliveryResult>;
+  deliver(lead: ValidatedLead): Promise<DeliveryResult>;
 }
 
 export async function deliverLead(
-  lead: NormalizedLead,
+  lead: ValidatedLead,
   env: LeadDeliveryEnvironment,
   fetcher: typeof fetch = fetch,
 ): Promise<DeliveryResult> {
@@ -38,6 +39,7 @@ export async function deliverLead(
       [nameEntry]: lead.name,
       [phoneEntry]: lead.phone,
       [messageEntry]: lead.message,
+      ...(env.GOOGLE_FORM_SUBMISSION_ID_ENTRY ? { [env.GOOGLE_FORM_SUBMISSION_ID_ENTRY]: lead.submissionId } : {}),
     });
 
     try {
@@ -70,6 +72,7 @@ export async function deliverLead(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Idempotency-Key": lead.submissionId,
         ...(env.LEAD_WEBHOOK_TOKEN ? { Authorization: `Bearer ${env.LEAD_WEBHOOK_TOKEN}` } : {}),
       },
       body: JSON.stringify({ ...lead, source: "keygolocksmith.com", receivedAt: new Date().toISOString() }),

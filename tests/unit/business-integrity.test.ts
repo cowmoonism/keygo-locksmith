@@ -32,6 +32,11 @@ describe("business source of truth", () => {
       e164: "+12067468990",
       href: "https://wa.me/12067468990",
     });
+    expect(business.phone.e164).not.toBe(business.whatsapp.e164);
+    expect(business.phone.href).toBe(`tel:${business.phone.e164}`);
+    expect(business.whatsapp.href).toBe(`https://wa.me/${business.whatsapp.e164.slice(1)}`);
+    expect(business.phone.href).not.toContain(business.whatsapp.e164.slice(1));
+    expect(business.whatsapp.href).not.toContain(business.phone.e164.slice(1));
   });
 
   it("contains no deprecated phone in deployable application source", async () => {

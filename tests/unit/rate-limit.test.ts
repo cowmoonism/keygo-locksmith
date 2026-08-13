@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { consumeRateLimit, rememberDeliveredSubmission, wasSubmissionDelivered } from "@/lib/leads/rate-limit";
+import { consumeRateLimit } from "@/lib/leads/rate-limit";
 
 class MemoryStore {
   readonly values = new Map<string, string>();
@@ -36,14 +36,5 @@ describe("lead rate limiting", () => {
     });
     expect(denied.allowed).toBe(false);
     expect([...store.values.keys()].join(" ")).not.toContain("203.0.113.8");
-  });
-
-  it("remembers successful submission IDs without storing them in plaintext", async () => {
-    const store = new MemoryStore();
-    const submissionId = "11111111-1111-4111-8111-111111111111";
-    expect(await wasSubmissionDelivered(store, submissionId, "test-salt")).toBe(false);
-    await rememberDeliveredSubmission(store, submissionId, "test-salt");
-    expect(await wasSubmissionDelivered(store, submissionId, "test-salt")).toBe(true);
-    expect([...store.values.keys()].join(" ")).not.toContain(submissionId);
   });
 });

@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "keygo-locksmith",
-  "main": ".open-next/worker.js",
+  "main": "custom-worker.ts",
+  "upload_source_maps": false,
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -10,6 +11,12 @@
   },
   "images": {
     "binding": "IMAGES",
+  },
+  "exports": {
+    "LeadSubmissionCoordinator": {
+      "type": "durable-object",
+      "storage": "sqlite",
+    },
   },
   "services": [
     {
@@ -21,7 +28,10 @@
     "NEXTJS_ENV": "development",
     "NEXT_PUBLIC_SITE_ENV": "development",
     "NEXT_PUBLIC_SITE_URL": "http://localhost:8787",
+    "ALLOWED_ORIGINS": "http://localhost:8787,http://localhost:3000",
     "LEAD_PROVIDER": "disabled",
+    "TELEGRAM_NOTIFICATIONS_ENABLED": "false",
+    "TELEGRAM_API_TIMEOUT_MS": "5000",
   },
   "env": {
     "staging": {
@@ -30,8 +40,19 @@
         "NEXTJS_ENV": "production",
         "NEXT_PUBLIC_SITE_ENV": "staging",
         "NEXT_PUBLIC_SITE_URL": "https://keygo-locksmith-staging.workers.dev",
+        "ALLOWED_ORIGINS": "https://keygo-locksmith-staging.workers.dev",
         "TURNSTILE_EXPECTED_HOSTNAMES": "keygo-locksmith-staging.workers.dev",
         "LEAD_PROVIDER": "disabled",
+        "TELEGRAM_NOTIFICATIONS_ENABLED": "false",
+        "TELEGRAM_API_TIMEOUT_MS": "5000",
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "LEAD_SUBMISSIONS",
+            "class_name": "LeadSubmissionCoordinator",
+          },
+        ],
       },
       "services": [
         {
@@ -49,8 +70,19 @@
         "NEXTJS_ENV": "production",
         "NEXT_PUBLIC_SITE_ENV": "production",
         "NEXT_PUBLIC_SITE_URL": "https://keygolocksmith.com",
+        "ALLOWED_ORIGINS": "https://keygolocksmith.com",
         "TURNSTILE_EXPECTED_HOSTNAMES": "keygolocksmith.com",
         "LEAD_PROVIDER": "disabled",
+        "TELEGRAM_NOTIFICATIONS_ENABLED": "false",
+        "TELEGRAM_API_TIMEOUT_MS": "5000",
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "LEAD_SUBMISSIONS",
+            "class_name": "LeadSubmissionCoordinator",
+          },
+        ],
       },
       "services": [
         {

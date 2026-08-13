@@ -24,26 +24,6 @@ async function digest(value: string): Promise<string> {
   return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function submissionKey(submissionId: string, salt: string): Promise<string> {
-  return digest(`${salt}:submission:${submissionId}`).then((hash) => `lead-submission:${hash}`);
-}
-
-export async function wasSubmissionDelivered(
-  store: RateLimitStore,
-  submissionId: string,
-  salt: string,
-): Promise<boolean> {
-  return (await store.get(await submissionKey(submissionId, salt))) === "delivered";
-}
-
-export async function rememberDeliveredSubmission(
-  store: RateLimitStore,
-  submissionId: string,
-  salt: string,
-): Promise<void> {
-  await store.put(await submissionKey(submissionId, salt), "delivered", { expirationTtl: 24 * 60 * 60 });
-}
-
 export async function consumeRateLimit({
   store,
   identity,

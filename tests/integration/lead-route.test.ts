@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "@/app/api/leads/route";
+import { allowedOrigin, POST } from "@/app/api/leads/route";
 
 const originalEnvironment = { ...process.env };
 
@@ -50,6 +50,30 @@ describe("POST /api/leads", () => {
     expect(response.status).toBe(403);
   });
 
+  it("uses only explicit staging origins and never trusts the request URL host", () => {
+    const env = {
+      NEXT_PUBLIC_SITE_ENV: "staging" as const,
+      NEXT_PUBLIC_SITE_URL: "https://keygo-locksmith-staging.workers.dev",
+      ALLOWED_ORIGINS: "https://staging.example.com",
+    };
+    expect(
+      allowedOrigin(
+        new Request("https://attacker.example/api/leads", {
+          headers: { Origin: "https://attacker.example" },
+        }),
+        env,
+      ),
+    ).toBe(false);
+    expect(
+      allowedOrigin(
+        new Request("https://internal-host/api/leads", {
+          headers: { Origin: "https://staging.example.com" },
+        }),
+        env,
+      ),
+    ).toBe(true);
+  });
+
   it("rejects invalid fields and oversized requests", async () => {
     expect((await POST(request(payload({ phone: "bad" })))).status).toBe(422);
     expect((await POST(request(payload(), undefined, { "Content-Length": "20000" }))).status).toBe(413);
@@ -73,6 +97,7 @@ describe("POST /api/leads", () => {
   it("does not claim success when no delivery provider is configured", async () => {
     const response = await POST(request(payload()));
     expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     await expect(response.json()).resolves.toMatchObject({ ok: false });
   });
 

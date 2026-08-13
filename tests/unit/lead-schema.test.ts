@@ -10,6 +10,11 @@ const validPayload = {
   submittedAt: 1_000_000,
   submissionId: "11111111-1111-4111-8111-111111111111",
   turnstileToken: "verified-token",
+  attribution: {
+    landingPagePath: "/services/car-lockout",
+    utmSource: "google",
+    referrerHost: "example.com",
+  },
 };
 
 describe("lead validation", () => {
@@ -20,6 +25,14 @@ describe("lead validation", () => {
       name: "Jane Smith",
       phone: "+1 (206) 555-0123",
       message: "Keys are in the car",
+      submissionId: "11111111-1111-4111-8111-111111111111",
+      leadId: "KG-111111111111",
+      submittedAt: 1_000_000,
+      attribution: {
+        landingPagePath: "/services/car-lockout",
+        utmSource: "google",
+        referrerHost: "example.com",
+      },
     });
   });
 
@@ -30,6 +43,8 @@ describe("lead validation", () => {
     { ...validPayload, turnstileToken: "" },
     { ...validPayload, unexpected: "field" },
     { ...validPayload, message: "x".repeat(1001) },
+    { ...validPayload, attribution: { utmSource: "unsafe<script>" } },
+    { ...validPayload, attribution: { landingPagePath: "https://example.com/private" } },
   ])("rejects invalid or oversized fields", (payload) => {
     expect(leadPayloadSchema.safeParse(payload).success).toBe(false);
   });

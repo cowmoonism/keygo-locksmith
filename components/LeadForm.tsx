@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { business } from "@/content/business";
 import { TurnstileWidget, type TurnstileWidgetHandle } from "@/components/TurnstileWidget";
+import { captureLeadAttribution } from "@/lib/leads/attribution";
 
 type SubmissionState =
   | { readonly kind: "idle" }
@@ -33,6 +34,7 @@ export function LeadForm() {
     }
 
     const data = new FormData(form);
+    const attribution = captureLeadAttribution(window.location.href, document.referrer);
     setState({ kind: "pending" });
 
     try {
@@ -49,9 +51,15 @@ export function LeadForm() {
           submittedAt: startedAt,
           submissionId,
           turnstileToken,
+          attribution,
         }),
       });
-      const result = (await response.json()) as { ok?: boolean; message?: string };
+      let result: { ok?: boolean; message?: string } = {};
+      try {
+        result = (await response.json()) as { ok?: boolean; message?: string };
+      } catch {
+        // The customer-facing fallback below is safe even when an upstream response is not JSON.
+      }
       if (!response.ok || !result.ok)
         throw new Error(result.message ?? "We could not confirm delivery. Please call us instead.");
 

@@ -7,6 +7,7 @@ export const business = {
   description:
     "Professional mobile locksmith service for vehicles, homes, and businesses across the confirmed Puget Sound service area.",
   email: "info@keygolocksmith.com",
+  timeZone: "America/Los_Angeles",
   phone: {
     display: "(206) 746-8980",
     e164: "+12067468980",
